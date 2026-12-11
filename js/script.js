@@ -92,11 +92,26 @@ function beep(n){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)(
 function snd(ok){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();(ok?[[660,0],[880,.16]]:[[220,0],[160,.2]]).forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain(),b=ac.currentTime+d;o.type=ok?"sine":"sawtooth";o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.4,b);g.gain.exponentialRampToValueAtTime(.001,b+.3);o.start(b);o.stop(b+.35)})}catch(e){}}
 let q=0,shown=false,word="";
 function paint(){const el=$("tm");if(!el)return;el.textContent=fmt(t);const c=$("cb");c.classList.toggle("warn",run&&t<=10&&t>0);c.classList.toggle("end",t===0);$("tg").textContent=run?"⏸ Pause":t===0?"↺ Relancer":"▶ Lancer"}
-function stop(){run=false;clearInterval(iv)}
+let countdownTimers=[];
+function clearCountdown(){countdownTimers.forEach(clearTimeout);countdownTimers=[];const layer=$("avb-countdown");if(layer){layer.classList.remove("show");layer.setAttribute("aria-hidden","true")}}
+function stop(){run=false;clearInterval(iv);clearCountdown()}
 function setT(x){stop();t=lastSet=x;paint()}
 function resetT(){stop();t=lastSet=900}
+function startTimerNow(){run=true;iv=setInterval(()=>{t--;if(t<=0){t=0;stop();beep(3)}paint()},1000);paint()}
+function startCountdown(){
+ let layer=$("avb-countdown");
+ if(!layer){layer=document.createElement("div");layer.id="avb-countdown";layer.setAttribute("aria-hidden","true");layer.innerHTML='<div class="avb-countdown-card"><span class="avb-countdown-kicker">PRÉPAREZ-VOUS</span><strong id="avb-countdown-number">3</strong><span class="avb-countdown-caption">Le chrono démarre…</span></div>';document.body.appendChild(layer)}
+ const number=$("avb-countdown-number");layer.classList.add("show");layer.setAttribute("aria-hidden","false");
+ const sequence=["3","2","1","GO !"];
+ sequence.forEach((value,index)=>countdownTimers.push(setTimeout(()=>{
+   if(!layer.classList.contains("show"))return;
+   number.textContent=value;number.classList.remove("pop");void number.offsetWidth;number.classList.add("pop");
+   if(index<3){try{beep(1)}catch(e){}}
+   else{const caption=layer.querySelector(".avb-countdown-caption");if(caption)caption.textContent="C'EST PARTI !";try{beep(2)}catch(e){};countdownTimers.push(setTimeout(()=>{clearCountdown();startTimerNow()},650))}
+ },index*850)));
+}
 function toggle(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-if(run)stop();else{if(t===0)t=lastSet;run=true;iv=setInterval(()=>{t--;if(t<=0){t=0;stop();beep(3)}paint()},1000)}paint()}
+ if(run){stop();paint()}else{if(t===0)t=lastSet;clearCountdown();startCountdown()}}
 function openSc(o){const s=$("sc");s.hidden=!o;if(o)drawSc();else{save();if(v==="end")render()}}
 function drawSc(){$("sc").innerHTML=`<div class="ovh"><h2>🏅 Scores</h2><button class="tb" data-a="scx">✕ Fermer</button></div><div class="tg">${teams.map((x,i)=>`<div class="tc" style="--c:${COL[i%6]}"><input class="nm" data-n="${i}" value="${E(x.n)}"><div class="sv">${x.s}</div><div class="sb"><button data-sc="${i}" data-d="-1">−</button><button data-sc="${i}" data-d="1">+</button></div></div>`).join("")}</div><div class="rk" id="pk" style="text-align:center"></div><div class="ovf"><button class="tb" data-sc="pick">🎲 Qui commence ?</button><button class="tb" data-sc="add">＋ Équipe</button><button class="tb" data-sc="del">－ Équipe</button><button class="tb" data-sc="zero">↺ Scores à 0</button></div>`}
 function scAct(i,d){if(i==="pick"){$("pk").textContent="🎯 "+teams[Math.floor(Math.random()*teams.length)].n;return}if(i==="add"){if(teams.length<6)teams.push({n:"Équipe "+(teams.length+1),s:0})}else if(i==="del"){if(teams.length>1)teams.pop()}else if(i==="zero")teams.forEach(x=>x.s=0);else teams[+i].s+=+d;save();drawSc();drawCs()}
