@@ -192,5 +192,5 @@ document.onkeydown=e=>{if(e.target.tagName==="INPUT")return;const o=!$("sc").hid
 if(v==="play"){const G=J[k];if(e.key==="ArrowRight"||e.key==="Enter"){e.preventDefault();document.querySelector(G.m==="mots"?"[data-a=draw]":shown?"[data-a=pnext]":"[data-a=reveal]").click();return}if(e.key===" "){e.preventDefault();if(G.m==="mots")toggle();return}}
 if(e.key===" "){e.preventDefault();if(v==="rules")toggle();else if(v!=="menu")go("next")}if(e.key==="ArrowRight"||e.key==="Enter"){e.preventDefault();if(v!=="menu")go("next")}if(e.key==="ArrowLeft")go("back");if(e.key==="s"||e.key==="S")openSc(true);if(e.key==="c"||e.key==="C")toggleCm();if(e.key==="t"||e.key==="T"){const c=$("cb");if(c)c.classList.toggle("full")}};
 $("fs").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
-$("cm").onclick=toggleCm;$("enter").onclick=enter;$("skip").onclick=enter;
+$("cm").onclick=toggleCm;
 render();
