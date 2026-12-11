@@ -29,6 +29,10 @@ const COL=["#ff9a00","#22d3ee","#a3e635","#f472b6","#facc15","#fb7185"];
 let teams=[];try{teams=JSON.parse(localStorage.getItem("avb")||"[]")}catch(e){}
 if(!teams.length)teams=[1,2,3].map(n=>({n:"Équipe "+n,s:0}));
 const save=()=>{try{localStorage.setItem("avb",JSON.stringify(teams))}catch(e){}};
+let teamDbPromise=null;
+async function getTeamDb(){const cfg=window.AVB_SUPABASE||{};if(!cfg.url||!cfg.anonKey)throw Error("Supabase non configuré");if(!teamDbPromise)teamDbPromise=import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm").then(m=>m.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true}}));return teamDbPromise}
+async function loadSharedTeams(){try{const c=await getTeamDb(),r=await c.from("teams").select("id,name,color,created_at").eq("event_id","avb-live").order("created_at");if(r.error||!r.data?.length)return;const previous=teams;teams=r.data.map((x,i)=>({id:x.id,n:x.name,s:Number(previous[i]?.s||0)}));save();if(!$("sc").hidden)drawSc();drawCs();}catch(e){console.warn("Synchronisation des équipes indisponible",e)}}
+loadSharedTeams();
 let t=900,lastSet=900,run=false,iv=null,ac=null;
 const fmt=x=>String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0");
 function beep(n){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),b=ac.currentTime+i*.45;o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.5,b);g.gain.exponentialRampToValueAtTime(.001,b+.35);o.start(b);o.stop(b+.4)}}catch(e){}}
@@ -118,6 +122,7 @@ function openSc(o){const s=$("sc");s.hidden=!o;if(o)drawSc();else{save();if(v===
 function drawSc(){$("sc").innerHTML=`<div class="ovh"><h2>🏅 Scores</h2><button class="tb" data-a="scx">✕ Fermer</button></div><div class="tg">${teams.map((x,i)=>`<div class="tc" style="--c:${COL[i%6]}"><input class="nm" data-n="${i}" value="${E(x.n)}"><div class="sv">${x.s}</div><div class="sb"><button data-sc="${i}" data-d="-1">−</button><button data-sc="${i}" data-d="1">+</button></div></div>`).join("")}</div><div class="rk" id="pk" style="text-align:center"></div><div class="ovf"><button class="tb" data-sc="pick">🎲 Qui commence ?</button><button class="tb" data-sc="add">＋ Équipe</button><button class="tb" data-sc="del">－ Équipe</button><button class="tb" data-sc="zero">↺ Scores à 0</button></div>`}
 function scAct(i,d){if(i==="pick"){$("pk").textContent="🎯 "+teams[Math.floor(Math.random()*teams.length)].n;return}if(i==="add"){if(teams.length<6)teams.push({n:"Équipe "+(teams.length+1),s:0})}else if(i==="del"){if(teams.length>1)teams.pop()}else if(i==="zero")teams.forEach(x=>x.s=0);else teams[+i].s+=+d;save();drawSc();drawCs()}
 document.addEventListener("input",e=>{if(e.target.dataset.n!==undefined){teams[+e.target.dataset.n].n=e.target.value;save()}});
+document.addEventListener("change",async e=>{if(e.target.dataset.n===undefined)return;const team=teams[+e.target.dataset.n];if(!team?.id)return;try{const c=await getTeamDb(),r=await c.from("teams").update({name:team.n}).eq("id",team.id).eq("event_id","avb-live");if(r.error)throw r.error;}catch(err){alert("Le nom n’a pas pu être synchronisé avec le tableau admin. Vérifie que tu es connecté avec un compte administrateur. "+(err.message||""));}});
 const E=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const saveD=()=>{try{localStorage.setItem("avb_d",JSON.stringify([...done]))}catch(e){}};
 try{JSON.parse(localStorage.getItem("avb_d")||"[]").forEach(n=>done.add(n))}catch(e){}
