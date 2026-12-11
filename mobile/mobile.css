@@ -36,3 +36,5 @@ header img{width:42px;height:42px;object-fit:contain;background:#fff;border-radi
 .consent-label span{display:block}
 .back{display:block;text-align:center;color:#fff;font-weight:900;padding:18px}
 @media(min-width:480px){.photo-preview{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+[hidden]{display:none!important}.approved-comment{padding:10px 12px;border-radius:10px;background:#effaf7;margin:8px 0;color:#24565a;overflow-wrap:anywhere}
