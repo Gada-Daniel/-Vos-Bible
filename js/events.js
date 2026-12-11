@@ -247,7 +247,7 @@
       const safeUrl = esc(photoUrl);
       const safeName = esc(photo.original_name || "Souvenir de la rencontre");
       if (photo.media_type === "video") return '<figure class="approved-photo approved-video"><video class="avb-gallery-video" controls playsinline preload="metadata" src="' + safeUrl + '"></video><figcaption>🎥 ' + safeName + '</figcaption></figure>';
-      return '<figure class="approved-photo"><button type="button" class="avb-photo-open" data-photo-url="' + safeUrl + '" aria-label="Agrandir la photo"><img loading="lazy" decoding="async" src="' + safeUrl + '" alt="Photo de la rencontre" onerror="this.closest(\\'figure\\').classList.add(\\'photo-load-error\\');this.alt=\\'Photo momentanément indisponible\\'"></button><figcaption>📸 ' + safeName + '</figcaption></figure>';
+      return '<figure class="approved-photo"><button type="button" class="avb-photo-open" data-photo-url="' + safeUrl + '" aria-label="Agrandir la photo"><img loading="lazy" decoding="async" src="' + safeUrl + '" alt="Photo de la rencontre"></button><figcaption>📸 ' + safeName + '</figcaption></figure>';
     }));
     const renderedCards = cards.filter(Boolean);
     if (list) list.innerHTML = renderedCards.join("") || '<p class="question-empty">Les photos validées ne sont pas accessibles pour le moment.</p>';
