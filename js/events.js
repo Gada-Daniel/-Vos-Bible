@@ -188,9 +188,10 @@
       .order("created_at", {ascending:false}).limit(80);
     if (result.error) throw result.error;
     const list = $("#avb-photo-list");
-    if (!list) return;
     if (!result.data.length) {
-      list.innerHTML = '<p class="question-empty">Aucune photo validée pour le moment.</p>';
+      if (list) list.innerHTML = '<p class="question-empty">Aucune photo validée pour le moment.</p>';
+      const railPhotos = $("#avb-rail-photos");
+      if (railPhotos) railPhotos.innerHTML = '<p class="avb-rail-empty">Les photos envoyées apparaîtront ici.</p>';
       return;
     }
     const bucket = config.bucket || "event-photos";
@@ -200,7 +201,7 @@
       return '<figure class="approved-photo"><img loading="lazy" src="' + esc(signed.data.signedUrl) + '" alt="Souvenir de la rencontre"><figcaption>' + esc(photo.original_name || "Souvenir de la rencontre") + '</figcaption></figure>';
     }));
     const renderedCards = cards.filter(Boolean);
-    list.innerHTML = renderedCards.join("") || '<p class="question-empty">Les photos validées ne sont pas accessibles pour le moment.</p>';
+    if (list) list.innerHTML = renderedCards.join("") || '<p class="question-empty">Les photos validées ne sont pas accessibles pour le moment.</p>';
     const railPhotos = $("#avb-rail-photos");
     if (railPhotos) {
       railPhotos.innerHTML = renderedCards.length ? renderedCards.slice(0,4).join("") : '<p class="avb-rail-empty">Les photos envoyées apparaîtront ici.</p>';

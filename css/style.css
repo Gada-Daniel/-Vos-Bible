@@ -475,3 +475,16 @@ body.avb-live-ui main{padding-right:min(31vw,370px);padding-bottom:30px}
  #avb-rail-list,#avb-rail-photos{max-height:12vh}
 }
 @media(max-width:480px){#avb-live-rail{width:calc(100vw - 16px)}}
+
+/* Mini-vidéos explicatives animées dans la découverte de chaque jeu */
+.avb-video-card{margin:18px auto 22px;max-width:760px;text-align:left}
+.avb-video-screen{position:relative;min-height:180px;overflow:hidden;border:3px solid #fff;border-radius:24px;padding:20px;background:radial-gradient(circle at 50% 30%,#167f85,#073b56 70%);box-shadow:0 8px 0 #043e49,0 16px 35px #001e2b55;color:white}
+.avb-video-screen:before{content:"";position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg,#ffffff12 0 8deg,transparent 8deg 25deg);animation:avb-video-rays 28s linear infinite}
+.avb-video-badge{position:relative;z-index:1;display:inline-block;padding:7px 12px;border-radius:999px;background:#f4b51c;color:#073b3b;font-size:11px;font-weight:1000;letter-spacing:.08em}
+.avb-video-scenes{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:clamp(20px,7vw,65px);padding:18px 0 10px}
+.avb-video-scenes span{display:grid;place-items:center;width:clamp(58px,9vw,88px);height:clamp(58px,9vw,88px);border:3px solid #fff;border-radius:23px;background:linear-gradient(145deg,#fff,#dff8f2);font-size:clamp(30px,5vw,48px);box-shadow:0 6px 0 #f4b51c;animation:avb-scene-pop 4.5s ease-in-out infinite;animation-delay:calc(var(--scene-delay)*.55s)}
+.avb-video-caption{position:relative;z-index:1;text-align:center;font-size:clamp(15px,2.4vw,20px);font-weight:1000}
+.avb-video-card>p{margin:12px 4px;color:var(--soft);font-size:14px;line-height:1.5}
+@keyframes avb-scene-pop{0%,12%,100%{transform:translateY(0) scale(1)}5%{transform:translateY(-13px) scale(1.09)}}
+@keyframes avb-video-rays{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.avb-video-screen:before,.avb-video-scenes span{animation:none}}
