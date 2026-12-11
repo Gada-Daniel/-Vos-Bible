@@ -217,10 +217,34 @@
     panel.id = "avb-photo-wall";
     panel.className = "sec question-wall";
     panel.innerHTML =
-      '<div class="question-head"><div><span class="eyebrow">SOUVENIRS DE LA RENCONTRE</span><h2>📸🎥 Galerie photos et vidéos</h2><p>Les photos et vidéos partagées pendant la rencontre apparaissent ici.</p></div><button class="btn ghost" data-refresh-photos>↻ Actualiser</button></div>' +
-      '<div class="avb-gallery-admin"><label for="avb-organizer-email">Gestion organisateur</label><div class="avb-gallery-login"><input id="avb-organizer-email" type="email" autocomplete="email" placeholder="Ton adresse e-mail organisateur"><button type="button" class="btn ghost" id="avb-organizer-login">Recevoir mon lien de connexion</button></div><p id="avb-organizer-status" role="status">Connecte-toi avec l’adresse autorisée pour afficher les boutons de suppression.</p></div>' +
-      '<div id="avb-photo-status" role="status">Chargement des photos…</div><div id="avb-photo-list" class="photo-wall-grid"><p class="question-empty">Aucune photo validée pour le moment.</p></div>';
+      '<div class="question-head"><div><span class="eyebrow">SOUVENIRS DE LA RENCONTRE</span><h2>📸🎥 Galerie photos et vidéos</h2><p>Retrouve les photos et vidéos partagées pendant la rencontre.</p></div><div class="avb-gallery-head-actions"><span class="avb-gallery-count">SOUVENIRS</span><button type="button" class="btn ghost" id="avb-gallery-toggle" aria-expanded="false">Ouvrir la galerie ↓</button></div></div>' +
+      '<div class="avb-gallery-content" hidden><div class="avb-gallery-admin"><label for="avb-organizer-email">Gestion organisateur</label><div class="avb-gallery-login"><input id="avb-organizer-email" type="email" autocomplete="email" placeholder="Ton adresse e-mail organisateur"><button type="button" class="btn ghost" id="avb-organizer-login">Recevoir mon lien de connexion</button></div><p id="avb-organizer-status" role="status">Connecte-toi avec l’adresse autorisée pour afficher les boutons de suppression.</p></div>' +
+      '<div id="avb-photo-status" role="status">Chargement des photos…</div><div id="avb-photo-list" class="photo-wall-grid"><p class="question-empty">Aucune photo validée pour le moment.</p></div></div>';
     anchor.after(panel);
+    const toggle = panel.querySelector("#avb-gallery-toggle");
+    const content = panel.querySelector(".avb-gallery-content");
+    const openGallery = () => {
+      content.hidden = false;
+      panel.classList.add("is-expanded");
+      toggle.textContent = "Fermer la galerie ↑";
+      toggle.setAttribute("aria-expanded", "true");
+      panel.scrollIntoView({behavior:"smooth",block:"start"});
+    };
+    toggle.addEventListener("click", () => {
+      const open = !content.hidden;
+      content.hidden = open;
+      panel.classList.toggle("is-expanded", !open);
+      toggle.textContent = open ? "Ouvrir la galerie ↓" : "Fermer la galerie ↑";
+      toggle.setAttribute("aria-expanded", String(!open));
+      if (!open) panel.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+    const shortcut = document.createElement("button");
+    shortcut.type = "button";
+    shortcut.className = "avb-gallery-shortcut";
+    shortcut.innerHTML = '<span class="avb-gallery-shortcut-icon">📸🎥</span><span><b>Galerie photos et vidéos</b><small>Accéder directement aux souvenirs</small></span><span class="avb-gallery-shortcut-arrow">↓</span>';
+    shortcut.addEventListener("click", openGallery);
+    const hub = $(".hub");
+    if (hub) hub.append(shortcut);
     if (!$("#avb-photo-lightbox")) {
       const lightbox = document.createElement("div");
       lightbox.id = "avb-photo-lightbox";
