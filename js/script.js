@@ -75,7 +75,7 @@ function beep(n){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)(
   const button=document.createElement("button");
   button.id="avb-sound-toggle";button.type="button";button.className="avb-sound-toggle";
   button.addEventListener("click",()=>{setEnabled(!enabled);if(enabled)play("success")});
-  document.body.appendChild(button);setEnabled(enabled);
+  const toolbar=document.getElementById("top");\n  if(toolbar)toolbar.appendChild(button);else document.body.appendChild(button);\n  setEnabled(enabled);
  }
  window.AVBSound={play,setEnabled,isEnabled:()=>enabled};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
