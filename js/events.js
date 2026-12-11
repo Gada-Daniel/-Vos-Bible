@@ -197,9 +197,12 @@
     }
     const bucket = config.bucket || "event-photos";
     const cards = await Promise.all(result.data.slice(0, 8).map(async (photo) => {
-      const signed = await supabase.storage.from(bucket).createSignedUrl(photo.storage_path, 3600);
-      if (signed.error || !signed.data) return "";
-      return '<figure class="approved-photo"><button type="button" class="avb-photo-open" data-photo-url="' + esc(signed.data.signedUrl) + '" aria-label="Agrandir la photo"><img loading="lazy" src="' + esc(signed.data.signedUrl) + '" alt="Photo de la rencontre"></button><figcaption>' + esc(photo.original_name || "Souvenir de la rencontre") + '</figcaption></figure>';
+      const publicFile = supabase.storage.from(bucket).getPublicUrl(photo.storage_path);
+      const photoUrl = publicFile && publicFile.data ? publicFile.data.publicUrl : "";
+      if (!photoUrl) return "";
+      const safeUrl = esc(photoUrl);
+      const safeName = esc(photo.original_name || "Souvenir de la rencontre");
+      return '<figure class="approved-photo"><button type="button" class="avb-photo-open" data-photo-url="' + safeUrl + '" aria-label="Agrandir la photo"><img loading="lazy" decoding="async" src="' + safeUrl + '" alt="Photo de la rencontre" onerror="this.closest(\'figure\').classList.add(\'photo-load-error\');this.alt=\'Photo momentanément indisponible\'"></button><figcaption>' + safeName + '</figcaption></figure>';
     }));
     const renderedCards = cards.filter(Boolean);
     if (list) list.innerHTML = renderedCards.join("") || '<p class="question-empty">Les photos validées ne sont pas accessibles pour le moment.</p>';

@@ -519,3 +519,9 @@ body.avb-live-ui #view,body.avb-live-ui .sec,body.avb-live-ui .play{max-width:10
  #avb-photo-list.photo-wall-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))!important;gap:10px!important}
  #avb-photo-list .avb-photo-open{height:220px!important}
 }
+
+/* Affichage fiable des photos approuvées : images visibles, nettes et sans recadrage */
+#avb-photo-list .approved-photo{min-width:0!important;min-height:0!important}
+#avb-photo-list .avb-photo-open{display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;background:#e8f4f1!important}
+#avb-photo-list .avb-photo-open img{display:block!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;opacity:1!important;visibility:visible!important}
+#avb-photo-list .approved-photo.photo-load-error .avb-photo-open:after{content:"Photo indisponible — actualise la galerie";padding:18px;color:#075b62;font-weight:800;text-align:center}
