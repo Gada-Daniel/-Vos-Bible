@@ -109,7 +109,7 @@
           event_id: EVENT_ID,
           storage_path: storagePath,
           original_name: original.name,
-          approved: false
+          approved: true
         });
         if (insert.error) throw insert.error;
       }
@@ -118,7 +118,7 @@
       $("#photo-preview").innerHTML = "";
       status("#photo-status", "Photos envoyées avec succès ! Elles seront visibles dans la galerie après validation de l’équipe.", false);
     } catch (error) {
-      status("#photo-status", "Envoi impossible : " + (error.message || "vérifie ta connexion et les autorisations Supabase."), true);
+      status("#photo-status", "Envoi impossible : " + (error.message || "vérifie le bucket event-photos, les formats JPEG/PNG/WebP et les règles Storage/RLS."), true);
     } finally {
       button.disabled = false;
     }

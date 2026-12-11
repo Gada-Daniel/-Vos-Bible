@@ -40,6 +40,12 @@
     launcher.setAttribute("aria-label", "Ouvrir les questions des participants");
     document.body.append(launcher);
 
+    const liveRail = document.createElement("aside");
+    liveRail.id = "avb-live-rail";
+    liveRail.innerHTML = '<header><span>🔴 QUESTIONS EN DIRECT</span><b id="avb-rail-count">0</b></header><div id="avb-rail-list"><p>En attente des questions…</p></div><button type="button" id="avb-rail-all">Voir toutes les questions</button>';
+    document.body.append(liveRail);
+    $("#avb-rail-all").addEventListener("click", openQuestions);
+
     const drawer = document.createElement("aside");
     drawer.id = "avb-question-drawer";
     drawer.setAttribute("aria-hidden", "true");
@@ -89,6 +95,17 @@
     if (launcher) launcher.classList.toggle("has-unread", unreadCount() > 0);
   }
   function renderQuestions() {
+    const rail = $("#avb-rail-list");
+    const railCount = $("#avb-rail-count");
+    if (rail) {
+      const latest = questions.slice(0, 5);
+      rail.innerHTML = latest.length ? latest.map((item) =>
+        '<article class="avb-rail-item"><b>' + esc(item.first_name || "Anonyme") + '</b><time>' +
+        (item.created_at ? new Date(item.created_at).toLocaleTimeString("fr-FR", {hour:"2-digit",minute:"2-digit"}) : "") +
+        '</time><p>' + esc(item.question) + '</p></article>'
+      ).join("") : '<p class="avb-rail-empty">Les questions du public apparaîtront ici pendant le jeu.</p>';
+    }
+    if (railCount) railCount.textContent = String(questions.length);
     const list = $("#avb-question-list");
     if (!list) return;
     if (!questions.length) {
@@ -232,6 +249,15 @@
   }
 
   ensureQuestionUI();
+  const gameObserver = new MutationObserver(() => {
+    const playing = !!document.querySelector("#view .play");
+    document.body.classList.toggle("avb-game-live", playing);
+  });
+  const gameView = $("#view");
+  if (gameView) {
+    gameObserver.observe(gameView, {childList:true,subtree:true});
+    document.body.classList.toggle("avb-game-live", !!document.querySelector("#view .play"));
+  }
   document.addEventListener("click", (event) => {
     if (event.target.closest("[data-event-open]")) getEventModal().classList.add("show");
     if (event.target.closest("[data-refresh-photos]")) loadPhotos().catch(() => {});
