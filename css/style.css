@@ -911,3 +911,18 @@ body:not([data-v="home"]) #avb-photo-wall{display:none!important}
   #intro .poster-frame{width:clamp(170px,24vw,245px)!important}
   #intro .official-poster{max-height:32vh!important}
 }
+
+
+/* Questions en direct : visibles uniquement sur la page d'accueil, jamais pendant l'introduction */
+body:has(#intro:not(.out)) #avb-live-rail,
+body:has(#intro:not(.out)) #avb-question-launcher{
+  display:none!important;
+}
+body:not([data-v="home"]) #avb-live-rail,
+body:not([data-v="home"]) #avb-question-launcher{
+  display:none!important;
+}
+body[data-v="home"] #avb-live-rail,
+body[data-v="home"] #avb-question-launcher{
+  display:block;
+}
