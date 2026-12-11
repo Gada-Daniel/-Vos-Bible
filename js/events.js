@@ -246,7 +246,7 @@
       if (!photoUrl) return "";
       const safeUrl = esc(photoUrl);
       const safeName = esc(photo.original_name || "Souvenir de la rencontre");
-      if (photo.media_type === "video") return '<figure class="approved-photo approved-video"><video class="avb-gallery-video" controls playsinline preload="metadata" src="' + safeUrl + '"></video><figcaption>🎥 ' + safeName + '</figcaption></figure>';
+      if (photo.media_type === "video") return '<figure class="approved-photo approved-video"><video class="avb-gallery-video" controls playsinline preload="metadata"><source src="' + safeUrl + '" type="' + esc(photo.content_type || "video/mp4") + '">Ton navigateur ne peut pas lire cette vidéo.</video><p class="avb-video-error" hidden>Cette vidéo ne peut pas être lue dans ce navigateur. Le format MOV/codec de cette vidéo n’est pas compatible. Réexporte-la en MP4 (H.264), puis renvoie-la.</p><a class="avb-video-download" href="' + safeUrl + '" download>⬇ Télécharger la vidéo originale</a><figcaption>🎥 ' + safeName + '</figcaption></figure>';
       return '<figure class="approved-photo"><button type="button" class="avb-photo-open" data-photo-url="' + safeUrl + '" aria-label="Agrandir la photo"><img loading="lazy" decoding="async" src="' + safeUrl + '" alt="Photo de la rencontre"></button><figcaption>📸 ' + safeName + '</figcaption></figure>';
     }));
     const renderedCards = cards.filter(Boolean);
@@ -319,6 +319,12 @@
     gameObserver.observe(gameView, {childList:true,subtree:true});
     document.body.classList.add("avb-live-ui");
   }
+  document.addEventListener("error", (event) => {
+    const video = event.target;
+    if (!video.matches || !video.matches(".avb-gallery-video")) return;
+    const message = video.parentElement.querySelector(".avb-video-error");
+    if (message) message.hidden = false;
+  }, true);
   document.addEventListener("click", (event) => {
     const photoButton = event.target.closest(".avb-photo-open");
     if (photoButton) {
