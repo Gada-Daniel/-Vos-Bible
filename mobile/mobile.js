@@ -6,7 +6,8 @@
  async function getClient(){if(!config.url||!config.anonKey)throw Error("La connexion Supabase n’est pas configurée.");if(!clientPromise)clientPromise=import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm").then(m=>m.createClient(config.url,config.anonKey));return clientPromise;}
 
  // Inscription publique : aucune connexion ni mot de passe n'est demandé au participant.
- $("#registration-form").addEventListener("submit",async e=>{
+ const registrationForm=$("#registration-form");
+ registrationForm.addEventListener("submit",async e=>{
   e.preventDefault();
   const first_name=$("#participant-first-name").value.trim();
   const last_name=$("#participant-last-name").value.trim();
@@ -23,7 +24,7 @@
    const client=await getClient();
    const result=await client.from("participants").insert({event_id:EVENT_ID,first_name,last_name,age,church});
    if(result.error)throw result.error;
-   e.currentTarget.reset();
+   registrationForm.reset();
    status("#registration-status","Inscription enregistrée ! L'équipe organisatrice pourra te répartir dans une équipe.",false);
   }catch(error){
    status("#registration-status","Inscription impossible : "+(error.message||"vérifie ta connexion puis réessaie."),true);
