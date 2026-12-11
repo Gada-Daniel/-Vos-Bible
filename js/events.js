@@ -11,6 +11,7 @@
   let loaded = false;
   let questions = [];
   let toastTimer = null;
+  let organizerAuthorized = false;
 
   const mobileUrl = () => {
     const url = new URL("./mobile/", location.href);
@@ -217,6 +218,7 @@
     panel.className = "sec question-wall";
     panel.innerHTML =
       '<div class="question-head"><div><span class="eyebrow">SOUVENIRS DE LA RENCONTRE</span><h2>📸🎥 Galerie photos et vidéos</h2><p>Les photos et vidéos partagées pendant la rencontre apparaissent ici.</p></div><button class="btn ghost" data-refresh-photos>↻ Actualiser</button></div>' +
+      '<div class="avb-gallery-admin"><label for="avb-organizer-email">Gestion organisateur</label><div class="avb-gallery-login"><input id="avb-organizer-email" type="email" autocomplete="email" placeholder="Ton adresse e-mail organisateur"><button type="button" class="btn ghost" id="avb-organizer-login">Recevoir mon lien de connexion</button></div><p id="avb-organizer-status" role="status">Connecte-toi avec l’adresse autorisée pour afficher les boutons de suppression.</p></div>' +
       '<div id="avb-photo-status" role="status">Chargement des photos…</div><div id="avb-photo-list" class="photo-wall-grid"><p class="question-empty">Aucune photo validée pour le moment.</p></div>';
     anchor.after(panel);
     if (!$("#avb-photo-lightbox")) {
@@ -246,8 +248,9 @@
       if (!photoUrl) return "";
       const safeUrl = esc(photoUrl);
       const safeName = esc(photo.original_name || "Souvenir de la rencontre");
-      if (photo.media_type === "video") return '<figure class="approved-photo approved-video"><video class="avb-gallery-video" controls playsinline preload="metadata"><source src="' + safeUrl + '" type="' + esc(photo.content_type || "video/mp4") + '">Ton navigateur ne peut pas lire cette vidéo.</video><p class="avb-video-error" hidden>Cette vidéo ne peut pas être lue dans ce navigateur. Le format MOV/codec de cette vidéo n’est pas compatible. Réexporte-la en MP4 (H.264), puis renvoie-la.</p><a class="avb-video-download" href="' + safeUrl + '" download>⬇ Télécharger la vidéo originale</a><figcaption>🎥 ' + safeName + '</figcaption></figure>';
-      return '<figure class="approved-photo"><button type="button" class="avb-photo-open" data-photo-url="' + safeUrl + '" aria-label="Agrandir la photo"><img loading="lazy" decoding="async" src="' + safeUrl + '" alt="Photo de la rencontre"></button><figcaption>📸 ' + safeName + '</figcaption></figure>';
+      const deleteButton = organizerAuthorized ? '<button type="button" class="avb-delete-media" data-delete-media-id="' + esc(photo.id) + '" aria-label="Supprimer ce média" title="Supprimer">🗑️</button>' : "";
+      if (photo.media_type === "video") return '<figure class="approved-photo approved-video">' + deleteButton + '<video class="avb-gallery-video" controls playsinline preload="metadata"><source src="' + safeUrl + '" type="' + esc(photo.content_type || "video/mp4") + '">Ton navigateur ne peut pas lire cette vidéo.</video><p class="avb-video-error" hidden>Cette vidéo ne peut pas être lue dans ce navigateur. Le format MOV/codec de cette vidéo n’est pas compatible. Réexporte-la en MP4 (H.264), puis renvoie-la.</p><a class="avb-video-download" href="' + safeUrl + '" download>⬇ Télécharger la vidéo originale</a><figcaption>🎥 ' + safeName + '</figcaption></figure>';
+      return '<figure class="approved-photo">' + deleteButton + '<button type="button" class="avb-photo-open" data-photo-url="' + safeUrl + '" aria-label="Agrandir la photo"><img loading="lazy" decoding="async" src="' + safeUrl + '" alt="Photo de la rencontre"></button><figcaption>📸 ' + safeName + '</figcaption></figure>';
     }));
     const renderedCards = cards.filter(Boolean);
     if (list) list.innerHTML = renderedCards.join("") || '<p class="question-empty">Les photos validées ne sont pas accessibles pour le moment.</p>';
@@ -277,6 +280,40 @@
     });
     return modal;
   }
+  async function checkOrganizer() {
+    if (!supabase) return false;
+    const result = await supabase.functions.invoke("delete-event-media", { body: { action: "check" } });
+    organizerAuthorized = !result.error && result.data && result.data.authorized === true;
+    const status = $("#avb-organizer-status");
+    if (status) status.textContent = organizerAuthorized ? "Connecté comme organisateur · les boutons de suppression sont activés." : (result.data && result.data.error) || "Compte non autorisé.";
+    return organizerAuthorized;
+  }
+  async function sendOrganizerLink() {
+    if (!supabase) return;
+    const field = $("#avb-organizer-email");
+    const email = field && field.value.trim();
+    const status = $("#avb-organizer-status");
+    if (!email) { if (status) status.textContent = "Saisis ton adresse e-mail."; return; }
+    const result = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href } });
+    if (status) status.textContent = result.error ? result.error.message : "Lien de connexion envoyé. Ouvre le mail sur cet appareil.";
+  }
+  async function deleteMedia(id, button) {
+    if (!supabase) return;
+    if (!organizerAuthorized) {
+      const status = $("#avb-organizer-status");
+      if (status) status.textContent = "Connecte-toi avec le compte organisateur autorisé avant de supprimer.";
+      return;
+    }
+    if (!confirm("Supprimer définitivement cette photo ou cette vidéo ? Cette action est irréversible.")) return;
+    button.disabled = true;
+    const result = await supabase.functions.invoke("delete-event-media", { body: { media_id: id } });
+    if (result.error || !result.data || !result.data.success) {
+      button.disabled = false;
+      alert((result.data && result.data.error) || (result.error && result.error.message) || "Suppression impossible.");
+      return;
+    }
+    await loadPhotos();
+  }
   async function connect() {
     if (!config.url || !config.anonKey) {
       const status = $("#avb-question-live-status");
@@ -287,6 +324,15 @@
       const module = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
       supabase = module.createClient(config.url, config.anonKey);
       await Promise.all([loadQuestions(), loadPhotos()]);
+      const sessionResult = await supabase.auth.getSession();
+      if (sessionResult.data && sessionResult.data.session) { await checkOrganizer(); await loadPhotos(); }
+      supabase.auth.onAuthStateChange(async (_event, session) => {
+        organizerAuthorized = false;
+        if (session) await checkOrganizer();
+        await loadPhotos().catch(() => {});
+      });
+      const loginButton = $("#avb-organizer-login");
+      if (loginButton) loginButton.addEventListener("click", sendOrganizerLink);
       channel = supabase.channel("avb-live-question-overlay")
         .on("postgres_changes", {event:"INSERT",schema:"public",table:"event_questions",filter:"event_id=eq.avb-live"}, (payload) => {
           const item = payload.new;
@@ -326,6 +372,8 @@
     if (message) message.hidden = false;
   }, true);
   document.addEventListener("click", (event) => {
+    const deleteButton = event.target.closest("[data-delete-media-id]");
+    if (deleteButton) { deleteMedia(deleteButton.dataset.deleteMediaId, deleteButton).catch((error) => alert(error.message || "Erreur de suppression.")); return; }
     const photoButton = event.target.closest(".avb-photo-open");
     if (photoButton) {
       const lightbox = $("#avb-photo-lightbox");
