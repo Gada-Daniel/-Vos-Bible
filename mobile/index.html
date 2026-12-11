@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#087f83">
   <title>À Vos Bible – Espace participant</title>
-  <link rel="stylesheet" href="mobile.css?v=20261211-10">
+  <link rel="stylesheet" href="mobile.css?v=20261211-11">
 </head>
 <body>
   <main class="mobile-shell">
@@ -39,6 +39,7 @@
       </form>
     </section>
 
+    <div id="participant-features" hidden>
     <section class="mobile-card">
       <h2>📸🎥 Partage tes photos et vidéos</h2>
       <p>Prends ou sélectionne des photos et des vidéos de la rencontre. Elles seront visibles dans la galerie du site principal après validation par l'équipe organisatrice.</p>
@@ -50,6 +51,10 @@
     </section>
 
     <section class="mobile-card">
+      <h2>💬 Laisse un commentaire</h2>
+      <form id="comment-form"><label for="comment-name">Ton prénom</label><input id="comment-name" maxlength="60" required placeholder="Ton prénom"><label for="comment-text">Ton commentaire</label><textarea id="comment-text" maxlength="500" required placeholder="Partage ton message…"></textarea><button type="submit">Publier mon commentaire</button><p id="comment-status" role="status" aria-live="polite"></p></form><div id="approved-comments"></div>
+    </section>
+    <section class="mobile-card">
       <h2>💬 Une question ?</h2>
       <form id="question-form">
         <label for="first-name">Ton prénom <span>(facultatif)</span></label>
@@ -60,9 +65,10 @@
         <p id="status" role="status" aria-live="polite"></p>
       </form>
     </section>
+    </div>
     <small class="notice">Les inscriptions sont transmises à l'équipe organisatrice. Les questions arrivent sur le site principal en direct. Les photos et vidéos sont publiées uniquement après validation.</small>
   </main>
   <script src="../js/supabase-config.js?v=20261211-6"></script>
-  <script src="mobile.js?v=20261211-10"></script>
+  <script src="mobile.js?v=20261211-11"></script>
 </body>
 </html>
