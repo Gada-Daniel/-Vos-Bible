@@ -537,3 +537,8 @@ body.avb-live-ui #view,body.avb-live-ui .sec,body.avb-live-ui .play{max-width:10
 #avb-rail-reset{width:28px;height:28px;border:1px solid #ffffff80;border-radius:8px;background:#ffffff20;color:#fff;font-size:19px;cursor:pointer}
 body.avb-game-live main{padding-right:0!important}
 @media(max-width:850px){body.avb-game-live main{padding-bottom:30px!important}#avb-live-rail{max-height:min(48vh,420px)!important}}
+
+#avb-photo-list .approved-video{display:flex;flex-direction:column;justify-content:space-between}
+#avb-photo-list .approved-video video{display:block;width:100%;height:clamp(220px,26vw,340px);object-fit:contain;background:#102e32;border-radius:14px}
+#avb-photo-list .approved-video figcaption{padding:10px 13px;font-size:13px;color:#315d5d;overflow-wrap:anywhere}
+@media(max-width:850px){#avb-photo-list .approved-video video{height:220px}}
