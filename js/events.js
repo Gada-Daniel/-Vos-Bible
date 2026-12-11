@@ -1,9 +1,17 @@
 (() => {
   const $ = (selector) => document.querySelector(selector);
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[char]));
   const EVENT_ID = "avb-live";
+  const config = window.AVB_SUPABASE || {};
+  const READ_KEY = "avb-question-read-v1";
+  let supabase = null;
+  let channel = null;
+  let loaded = false;
+  let questions = [];
+  let toastTimer = null;
+
   const mobileUrl = () => {
     const url = new URL("./mobile/", location.href);
     url.searchParams.set("event", EVENT_ID);
@@ -12,13 +20,163 @@
   };
   const qrUrl = () => "https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=12&data=" + encodeURIComponent(mobileUrl());
 
+  function readIds() {
+    try { return new Set(JSON.parse(localStorage.getItem(READ_KEY) || "[]").map(String)); }
+    catch (_) { return new Set(); }
+  }
+  function saveRead(ids) {
+    try { localStorage.setItem(READ_KEY, JSON.stringify([...ids].slice(-500))); } catch (_) {}
+  }
+  function unreadCount() {
+    const read = readIds();
+    return questions.filter((item) => !read.has(String(item.id))).length;
+  }
+  function ensureQuestionUI() {
+    if ($("#avb-question-launcher")) return;
+    const launcher = document.createElement("button");
+    launcher.id = "avb-question-launcher";
+    launcher.type = "button";
+    launcher.innerHTML = '💬 Questions <span id="avb-question-count">0</span>';
+    launcher.setAttribute("aria-label", "Ouvrir les questions des participants");
+    document.body.append(launcher);
+
+    const drawer = document.createElement("aside");
+    drawer.id = "avb-question-drawer";
+    drawer.setAttribute("aria-hidden", "true");
+    drawer.innerHTML =
+      '<div class="avb-drawer-backdrop" data-close-questions></div>' +
+      '<section class="avb-drawer-card" role="dialog" aria-modal="true" aria-labelledby="avb-drawer-title">' +
+        '<header class="avb-drawer-head"><div><span class="eyebrow">ESPACE ORGANISATEUR</span><h2 id="avb-drawer-title">💬 Questions des participants</h2><p>Les nouvelles questions arrivent ici, même pendant un jeu.</p></div>' +
+        '<button type="button" class="avb-drawer-close" data-close-questions aria-label="Fermer">×</button></header>' +
+        '<div class="avb-drawer-tools"><span id="avb-question-live-status" role="status">Connexion…</span><button type="button" class="btn ghost" id="avb-refresh-questions">↻ Actualiser</button></div>' +
+        '<div id="avb-question-list" class="avb-question-list"><p class="question-empty">Chargement des questions…</p></div>' +
+      '</section>';
+    document.body.append(drawer);
+
+    const toast = document.createElement("div");
+    toast.id = "avb-live-toast";
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+    document.body.append(toast);
+
+    launcher.addEventListener("click", openQuestions);
+    drawer.addEventListener("click", (event) => {
+      if (event.target.closest("[data-close-questions]")) closeQuestions();
+    });
+    $("#avb-refresh-questions").addEventListener("click", () => loadQuestions().catch(showReadError));
+  }
+  function openQuestions() {
+    const drawer = $("#avb-question-drawer");
+    if (!drawer) return;
+    drawer.classList.add("is-open");
+    drawer.setAttribute("aria-hidden", "false");
+    const ids = readIds();
+    questions.forEach((item) => ids.add(String(item.id)));
+    saveRead(ids);
+    renderQuestions();
+    updateLauncher();
+  }
+  function closeQuestions() {
+    const drawer = $("#avb-question-drawer");
+    if (!drawer) return;
+    drawer.classList.remove("is-open");
+    drawer.setAttribute("aria-hidden", "true");
+  }
+  function updateLauncher() {
+    const count = $("#avb-question-count");
+    const launcher = $("#avb-question-launcher");
+    if (count) count.textContent = String(unreadCount());
+    if (launcher) launcher.classList.toggle("has-unread", unreadCount() > 0);
+  }
+  function renderQuestions() {
+    const list = $("#avb-question-list");
+    if (!list) return;
+    if (!questions.length) {
+      list.innerHTML = '<p class="question-empty">Aucune question pour le moment. Les questions envoyées depuis le QR code apparaîtront ici.</p>';
+      updateLauncher();
+      return;
+    }
+    const read = readIds();
+    list.innerHTML = questions.map((item) =>
+      '<article class="avb-question-card ' + (read.has(String(item.id)) ? "" : "is-new") + '">' +
+        '<div class="avb-question-meta"><b>' + esc(item.first_name || "Anonyme") + '</b><time>' +
+        (item.created_at ? new Date(item.created_at).toLocaleString("fr-FR", {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) : "") +
+        '</time><span class="avb-new-tag">' + (read.has(String(item.id)) ? "Reçue" : "Nouvelle") + '</span></div>' +
+        '<p>' + esc(item.question) + '</p>' +
+      '</article>'
+    ).join("");
+    updateLauncher();
+  }
+  function showToast(item) {
+    const toast = $("#avb-live-toast");
+    if (!toast) return;
+    toast.innerHTML = '<span class="avb-toast-icon">💬</span><div><b>Nouvelle question · ' +
+      esc(item.first_name || "Anonyme") + '</b><p>' + esc(item.question) + '</p><button type="button" id="avb-toast-open">Voir les questions</button></div><button type="button" class="avb-toast-x" aria-label="Fermer">×</button>';
+    toast.classList.add("is-visible");
+    const open = $("#avb-toast-open");
+    if (open) open.addEventListener("click", openQuestions);
+    const close = toast.querySelector(".avb-toast-x");
+    if (close) close.addEventListener("click", () => toast.classList.remove("is-visible"));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 11000);
+  }
+  function showReadError(error) {
+    const status = $("#avb-question-live-status");
+    if (status) status.textContent = "Impossible de charger les questions : " + (error.message || "erreur inconnue");
+  }
+  async function loadQuestions() {
+    if (!supabase) return;
+    const result = await supabase.from("event_questions")
+      .select("id,first_name,question,created_at")
+      .eq("event_id", EVENT_ID)
+      .order("created_at", {ascending:false})
+      .limit(100);
+    if (result.error) throw result.error;
+    questions = result.data || [];
+    renderQuestions();
+    const status = $("#avb-question-live-status");
+    if (status) status.textContent = "En direct · " + questions.length + " question(s) reçue(s)";
+  }
   function syncHomeQr() {
     const image = $(".scan-card img");
     const link = $(".scan-card a");
     if (image) image.src = qrUrl();
     if (link) link.href = mobileUrl();
   }
-
+  function ensurePhotoPanel() {
+    const anchor = $(".event-callout");
+    if (!anchor || $("#avb-photo-wall")) return;
+    const panel = document.createElement("section");
+    panel.id = "avb-photo-wall";
+    panel.className = "sec question-wall";
+    panel.innerHTML =
+      '<div class="question-head"><div><span class="eyebrow">SOUVENIRS DE LA RENCONTRE</span><h2>📸 Galerie photos</h2><p>Seules les photos approuvées par l’organisateur apparaissent ici.</p></div><button class="btn ghost" data-refresh-photos>↻ Actualiser</button></div>' +
+      '<div id="avb-photo-status" role="status">Chargement des photos…</div><div id="avb-photo-list" class="photo-wall-grid"><p class="question-empty">Aucune photo validée pour le moment.</p></div>';
+    anchor.after(panel);
+  }
+  async function loadPhotos() {
+    if (!supabase) return;
+    const result = await supabase.from("event_photos")
+      .select("id,storage_path,original_name,created_at")
+      .eq("event_id", EVENT_ID).eq("approved", true)
+      .order("created_at", {ascending:false}).limit(80);
+    if (result.error) throw result.error;
+    const list = $("#avb-photo-list");
+    if (!list) return;
+    if (!result.data.length) {
+      list.innerHTML = '<p class="question-empty">Aucune photo validée pour le moment.</p>';
+      return;
+    }
+    const bucket = config.bucket || "event-photos";
+    const cards = await Promise.all(result.data.map(async (photo) => {
+      const signed = await supabase.storage.from(bucket).createSignedUrl(photo.storage_path, 3600);
+      if (signed.error || !signed.data) return "";
+      return '<figure class="approved-photo"><img loading="lazy" src="' + esc(signed.data.signedUrl) + '" alt="Souvenir de la rencontre"><figcaption>' + esc(photo.original_name || "Souvenir de la rencontre") + '</figcaption></figure>';
+    }));
+    list.innerHTML = cards.filter(Boolean).join("") || '<p class="question-empty">Les photos validées ne sont pas accessibles pour le moment.</p>';
+    const status = $("#avb-photo-status");
+    if (status) status.textContent = "Galerie mise à jour · " + result.data.length + " photo(s) validée(s).";
+  }
   function getEventModal() {
     let modal = $("#event-modal");
     if (modal) return modal;
@@ -26,187 +184,67 @@
     modal.id = "event-modal";
     modal.className = "event-modal";
     modal.innerHTML =
-      '<div class="event-dialog">' +
-        '<button class="event-close" aria-label="Fermer">×</button>' +
-        '<span class="eyebrow">ESPACE PARTICIPANT</span>' +
-        '<h2>Le QR code permanent de À Vos Bible</h2>' +
-        '<p>Les participants scannent ce code pour ouvrir directement l’espace mobile, envoyer leurs questions et partager leurs photos.</p>' +
-        '<div class="event-result">' +
-          '<img alt="QR code permanent" src="' + qrUrl() + '">' +
-          '<b>À Vos Bible – Espace mobile</b>' +
-          '<input readonly value="' + esc(mobileUrl()) + '" id="event-link">' +
-          '<button class="btn ghost" id="copy-event">Copier le lien</button>' +
-          '<a class="event-anchor" href="' + esc(mobileUrl()) + '" target="_blank" rel="noopener">Tester la page mobile ↗</a>' +
-        '</div>' +
-        '<small>Les questions reçues apparaissent sur cette page. Les photos sont visibles après validation.</small>' +
-      '</div>';
+      '<div class="event-dialog"><button class="event-close" aria-label="Fermer">×</button><span class="eyebrow">ESPACE PARTICIPANT</span><h2>Le QR code permanent de À Vos Bible</h2><p>Les participants scannent ce code pour ouvrir directement l’espace mobile, envoyer leurs questions et partager leurs photos.</p>' +
+      '<div class="event-result"><img alt="QR code permanent" src="' + qrUrl() + '"><b>À Vos Bible – Espace mobile</b><input readonly value="' + esc(mobileUrl()) + '" id="event-link"><button class="btn ghost" id="copy-event">Copier le lien</button><a class="event-anchor" href="' + esc(mobileUrl()) + '" target="_blank" rel="noopener">Tester la page mobile ↗</a></div></div>';
     document.body.append(modal);
     modal.addEventListener("click", (event) => {
       if (event.target === modal || event.target.closest(".event-close")) modal.classList.remove("show");
     });
     modal.querySelector("#copy-event").addEventListener("click", async () => {
-      const field = modal.querySelector("#event-link");
       try {
         await navigator.clipboard.writeText(mobileUrl());
         modal.querySelector("#copy-event").textContent = "Lien copié ✓";
-      } catch {
-        field.select();
+      } catch (_) {
+        const field = modal.querySelector("#event-link"); field.select();
       }
     });
     return modal;
   }
-
-  function ensureQuestionPanel() {
-    let panel = $("#avb-question-wall");
-    const anchor = $(".event-callout");
-    if (panel || !anchor) return panel;
-    panel = document.createElement("section");
-    panel.id = "avb-question-wall";
-    panel.className = "sec question-wall";
-    panel.innerHTML =
-      '<div class="question-head"><div><span class="eyebrow">INTERACTIONS EN DIRECT</span>' +
-      '<h2>💬 Questions des participants</h2><p>Les questions envoyées depuis les téléphones s’affichent automatiquement ici.</p></div>' +
-      '<button class="btn ghost" data-refresh-questions>↻ Actualiser</button></div>' +
-      '<div id="avb-question-status" role="status">Connexion à Supabase…</div>' +
-      '<div id="avb-question-list" class="question-list"><p class="question-empty">Chargement des questions…</p></div>';
-    anchor.after(panel);
-    return panel;
-  }
-
-  function ensurePhotoPanel() {
-    let panel = $("#avb-photo-wall");
-    const anchor = $("#avb-question-wall");
-    if (panel || !anchor) return panel;
-    panel = document.createElement("section");
-    panel.id = "avb-photo-wall";
-    panel.className = "sec question-wall";
-    panel.innerHTML =
-      '<div class="question-head"><div><span class="eyebrow">SOUVENIRS DE LA RENCONTRE</span>' +
-      '<h2>📸 Galerie photos</h2><p>Seules les photos approuvées par l’organisateur apparaissent dans cette galerie.</p></div>' +
-      '<button class="btn ghost" data-refresh-photos>↻ Actualiser</button></div>' +
-      '<div id="avb-photo-status" role="status">Chargement des photos…</div>' +
-      '<div id="avb-photo-list" class="photo-wall-grid"><p class="question-empty">Aucune photo validée pour le moment.</p></div>';
-    anchor.after(panel);
-    return panel;
-  }
-
-  let supabase = null;
-  let channel = null;
-  let started = false;
-
-  function setStatus(selector, message) {
-    const element = $(selector);
-    if (element) element.textContent = message;
-  }
-
-  async function loadQuestions() {
-    if (!supabase) return;
-    const result = await supabase.from("event_questions")
-      .select("id,first_name,question,created_at")
-      .eq("event_id", EVENT_ID)
-      .order("created_at", { ascending: false })
-      .limit(100);
-    if (result.error) throw result.error;
-    const list = $("#avb-question-list");
-    if (!list) return;
-    list.innerHTML = result.data.length
-      ? result.data.map((item) =>
-          '<article class="question-item"><div><b>' + esc(item.first_name || "Anonyme") + '</b>' +
-          '<time>' + (item.created_at ? new Date(item.created_at).toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"}) : "") +
-          '</time></div><p>' + esc(item.question) + '</p></article>'
-        ).join("")
-      : '<p class="question-empty">Aucune question pour le moment. Scanne le QR code et envoie ta première question !</p>';
-    setStatus("#avb-question-status", "En direct · les nouvelles questions apparaissent automatiquement.");
-  }
-
-  async function loadPhotos() {
-    if (!supabase) return;
-    const result = await supabase.from("event_photos")
-      .select("id,storage_path,original_name,created_at")
-      .eq("event_id", EVENT_ID)
-      .eq("approved", true)
-      .order("created_at", { ascending: false })
-      .limit(80);
-    if (result.error) throw result.error;
-    const list = $("#avb-photo-list");
-    if (!list) return;
-    if (!result.data.length) {
-      list.innerHTML = '<p class="question-empty">Aucune photo validée pour le moment.</p>';
-      setStatus("#avb-photo-status", "Les photos validées apparaîtront ici.");
-      return;
-    }
-    const bucket = (window.AVB_SUPABASE && window.AVB_SUPABASE.bucket) || "event-photos";
-    const cards = await Promise.all(result.data.map(async (photo) => {
-      const signed = await supabase.storage.from(bucket).createSignedUrl(photo.storage_path, 3600);
-      if (signed.error || !signed.data) return "";
-      return '<figure class="approved-photo"><img loading="lazy" src="' + esc(signed.data.signedUrl) +
-        '" alt="Photo partagée lors de À Vos Bible"><figcaption>' +
-        esc(photo.original_name || "Souvenir de la rencontre") + '</figcaption></figure>';
-    }));
-    list.innerHTML = cards.filter(Boolean).join("") ||
-      '<p class="question-empty">Les photos validées ne sont pas accessibles pour le moment.</p>';
-    setStatus("#avb-photo-status", "Galerie mise à jour · " + result.data.length + " photo(s) validée(s).");
-  }
-
-  async function connectSupabase() {
-    const config = window.AVB_SUPABASE || {};
+  async function connect() {
     if (!config.url || !config.anonKey) {
-      setStatus("#avb-question-status", "Configuration Supabase manquante dans js/supabase-config.js.");
-      setStatus("#avb-photo-status", "Configuration Supabase manquante dans js/supabase-config.js.");
+      const status = $("#avb-question-live-status");
+      if (status) status.textContent = "Configuration Supabase manquante.";
       return;
     }
     try {
       const module = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
       supabase = module.createClient(config.url, config.anonKey);
       await Promise.all([loadQuestions(), loadPhotos()]);
-      if (channel) await supabase.removeChannel(channel);
-      channel = supabase.channel("avb-live-website")
-        .on("postgres_changes", {event:"*", schema:"public", table:"event_questions", filter:"event_id=eq.avb-live"}, () => {
-          loadQuestions().catch((error) => setStatus("#avb-question-status", "Erreur de lecture : " + error.message));
+      channel = supabase.channel("avb-live-question-overlay")
+        .on("postgres_changes", {event:"INSERT",schema:"public",table:"event_questions",filter:"event_id=eq.avb-live"}, (payload) => {
+          const item = payload.new;
+          if (!item) return;
+          questions = [item, ...questions.filter((q) => String(q.id) !== String(item.id))].slice(0,100);
+          renderQuestions();
+          showToast(item);
         })
-        .on("postgres_changes", {event:"*", schema:"public", table:"event_photos", filter:"event_id=eq.avb-live"}, () => {
-          loadPhotos().catch((error) => setStatus("#avb-photo-status", "Erreur de galerie : " + error.message));
-        })
+        .on("postgres_changes", {event:"UPDATE",schema:"public",table:"event_questions",filter:"event_id=eq.avb-live"}, () => loadQuestions().catch(showReadError))
+        .on("postgres_changes", {event:"INSERT",schema:"public",table:"event_photos",filter:"event_id=eq.avb-live"}, () => loadPhotos().catch(() => {}))
         .subscribe((status) => {
-          if (status === "SUBSCRIBED") {
-            setStatus("#avb-question-status", "Connecté en direct · les prochaines questions s’afficheront automatiquement.");
-          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-            setStatus("#avb-question-status", "Connexion temps réel interrompue. Actualise la page.");
-          }
+          const el = $("#avb-question-live-status");
+          if (el && status === "SUBSCRIBED") el.textContent = "Connecté en direct · prêt à recevoir les questions.";
+          if (el && (status === "CHANNEL_ERROR" || status === "TIMED_OUT")) el.textContent = "Connexion interrompue. Actualise la page.";
         });
     } catch (error) {
-      setStatus("#avb-question-status", "Connexion Supabase impossible : " + (error.message || "vérifie la configuration et les règles RLS."));
-      setStatus("#avb-photo-status", "Galerie indisponible : " + (error.message || "vérifie la configuration Supabase."));
+      const status = $("#avb-question-live-status");
+      if (status) status.textContent = "Connexion impossible : " + (error.message || "vérifie Supabase.");
     }
   }
 
+  ensureQuestionUI();
   document.addEventListener("click", (event) => {
     if (event.target.closest("[data-event-open]")) getEventModal().classList.add("show");
-    if (event.target.closest("[data-refresh-questions]")) {
-      loadQuestions().catch((error) => setStatus("#avb-question-status", "Erreur : " + error.message));
-    }
-    if (event.target.closest("[data-refresh-photos]")) {
-      loadPhotos().catch((error) => setStatus("#avb-photo-status", "Erreur : " + error.message));
-    }
+    if (event.target.closest("[data-refresh-photos]")) loadPhotos().catch(() => {});
   });
-
-  function ensureHomeWidgets() {
-    if (!ensureQuestionPanel()) return;
-    ensurePhotoPanel();
-    syncHomeQr();
-    if (!started) {
-      started = true;
-      connectSupabase();
-    }
-  }
-
-  ensureHomeWidgets();
   const view = $("#view");
-  if (view) new MutationObserver(ensureHomeWidgets).observe(view, {childList:true, subtree:true});
+  if (view) new MutationObserver(() => {
+    syncHomeQr();
+    ensurePhotoPanel();
+    if ($("#avb-photo-wall") && supabase) loadPhotos().catch(() => {});
+  }).observe(view, {childList:true,subtree:true});
+  syncHomeQr();
+  connect();
   window.addEventListener("focus", () => {
-    if (supabase && $("#avb-question-wall")) {
-      loadQuestions().catch(() => {});
-      loadPhotos().catch(() => {});
-    }
+    if (supabase) { loadQuestions().catch(showReadError); loadPhotos().catch(() => {}); }
   });
 })();

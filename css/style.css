@@ -384,3 +384,37 @@ main,.top,.foot{z-index:1}.lh{background:rgba(4,51,59,.82)!important;border-bott
   #intro .tg1 { margin: 6px 0 10px; font-size: 17px; }
   #intro .enter { padding: 10px 20px; }
 }
+
+
+/* ===== Questions participants : panneau permanent + alertes pendant les jeux ===== */
+#avb-question-launcher{position:fixed;right:22px;bottom:22px;z-index:1500;border:3px solid #fff;border-radius:999px;padding:13px 20px;background:linear-gradient(135deg,#087f83,#07535c);color:#fff;font:900 15px Inter,system-ui,sans-serif;box-shadow:0 7px 0 #043e49,0 12px 30px #001e2b66;cursor:pointer}
+#avb-question-launcher span{display:inline-grid;place-items:center;min-width:24px;height:24px;margin-left:6px;border-radius:50%;background:#f4b51c;color:#073b3b}
+#avb-question-launcher.has-unread{animation:avb-pulse 1.8s infinite}
+@keyframes avb-pulse{50%{box-shadow:0 7px 0 #043e49,0 0 0 8px #f4b51c35,0 12px 30px #001e2b66}}
+#avb-question-drawer{position:fixed;inset:0;z-index:1600;display:flex;justify-content:flex-end;visibility:hidden;pointer-events:none}
+#avb-question-drawer.is-open{visibility:visible;pointer-events:auto}
+.avb-drawer-backdrop{position:absolute;inset:0;background:#001d25a8;opacity:0;transition:opacity .25s}
+#avb-question-drawer.is-open .avb-drawer-backdrop{opacity:1}
+.avb-drawer-card{position:relative;width:min(560px,100%);height:100%;overflow:auto;padding:clamp(20px,4vw,34px);background:linear-gradient(155deg,#fafff9,#e6fbf7);color:#073b3b;box-shadow:-18px 0 60px #001d2550;transform:translateX(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+#avb-question-drawer.is-open .avb-drawer-card{transform:translateX(0)}
+.avb-drawer-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;border-bottom:2px solid #c8e8e1;padding-bottom:18px}
+.avb-drawer-head h2{margin:8px 0;font-size:clamp(24px,4vw,34px)}
+.avb-drawer-head p{margin:0;color:#477477;line-height:1.5}
+.avb-drawer-close{border:0;border-radius:50%;width:42px;height:42px;background:#d9f3ed;color:#075b62;font-size:28px;cursor:pointer;flex:none}
+.avb-drawer-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;color:#087f83;font-weight:800;font-size:13px}
+.avb-question-list{display:grid;gap:12px;padding-bottom:40px}
+.avb-question-card{padding:17px 18px;border:2px solid #d5ebe5;border-radius:18px;background:#fff;box-shadow:0 4px 0 #c6e4dc}
+.avb-question-card.is-new{border-color:#f4b51c;background:#fffdf2}
+.avb-question-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:#075b62}
+.avb-question-meta time{font-size:12px;color:#668887}
+.avb-question-card p{margin:12px 0 0;color:#123e40;font-size:17px;line-height:1.5;overflow-wrap:anywhere}
+.avb-new-tag{margin-left:auto;border-radius:999px;background:#dff5ee;color:#08756e;padding:4px 9px;font-size:11px;font-weight:900}
+.avb-question-card.is-new .avb-new-tag{background:#ffdf80;color:#6b4300}
+#avb-live-toast{position:fixed;right:22px;bottom:88px;z-index:1550;width:min(390px,calc(100vw - 32px));display:flex;align-items:flex-start;gap:12px;padding:16px;border:3px solid #fff;border-radius:22px;background:linear-gradient(145deg,#fffef7,#e9fff9);color:#073b3b;box-shadow:0 9px 0 #087f83,0 18px 45px #001e2b70;opacity:0;transform:translateY(22px) scale(.96);pointer-events:none;transition:opacity .25s,transform .25s}
+#avb-live-toast.is-visible{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.avb-toast-icon{font-size:28px}
+#avb-live-toast b{display:block;color:#075b62;font-size:14px}
+#avb-live-toast p{margin:6px 0 10px;line-height:1.4;overflow-wrap:anywhere}
+#avb-live-toast button{border:0;border-radius:999px;background:#087f83;color:white;padding:7px 12px;font-weight:800;cursor:pointer}
+#avb-live-toast .avb-toast-x{margin-left:auto;padding:0;width:26px;height:26px;background:#d9f3ed;color:#075b62;font-size:18px;flex:none}
+@media(max-width:600px){#avb-question-launcher{right:12px;bottom:12px;padding:11px 15px;font-size:13px}#avb-live-toast{right:12px;bottom:70px;width:calc(100vw - 24px)}.avb-drawer-card{padding:20px 16px}.avb-drawer-tools{align-items:flex-start;flex-direction:column}}
