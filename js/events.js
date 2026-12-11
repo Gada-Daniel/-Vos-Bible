@@ -42,8 +42,52 @@
 
     const liveRail = document.createElement("aside");
     liveRail.id = "avb-live-rail";
-    liveRail.innerHTML = '<header><span>🔴 QUESTIONS EN DIRECT</span><b id="avb-rail-count">0</b></header><section class="avb-rail-section"><h3>💬 Questions du public</h3><div id="avb-rail-list"><p>En attente des questions…</p></div><button type="button" id="avb-rail-all">Toutes les questions</button></section>';
+    liveRail.innerHTML = '<header class="avb-rail-grip"><span><span class="avb-drag-symbol">⠿</span> 🔴 QUESTIONS EN DIRECT <small>Glisser pour déplacer</small></span><div class="avb-rail-actions"><b id="avb-rail-count">0</b><button type="button" id="avb-rail-reset" title="Replacer le panneau">↺</button></div></header><section class="avb-rail-section"><h3>💬 Questions du public</h3><div id="avb-rail-list"><p>En attente des questions…</p></div><button type="button" id="avb-rail-all">Toutes les questions</button></section>';
     document.body.append(liveRail);
+    // Le panneau peut être déplacé librement et sa position est mémorisée sur cet appareil.
+    const positionKey = "avb-live-rail-position-v1";
+    const grip = liveRail.querySelector(".avb-rail-grip");
+    const applySavedPosition = () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(positionKey) || "null");
+        if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+          liveRail.style.left = Math.max(0, Math.min(saved.x, innerWidth - liveRail.offsetWidth)) + "px";
+          liveRail.style.top = Math.max(0, Math.min(saved.y, innerHeight - 90)) + "px";
+          liveRail.style.right = "auto"; liveRail.style.bottom = "auto"; liveRail.style.transform = "none";
+        }
+      } catch (_) {}
+    };
+    const resetPosition = () => {
+      liveRail.style.left = ""; liveRail.style.top = ""; liveRail.style.right = ""; liveRail.style.bottom = ""; liveRail.style.transform = "";
+      try { localStorage.removeItem(positionKey); } catch (_) {}
+    };
+    let drag = null;
+    grip.addEventListener("pointerdown", (event) => {
+      if (event.target.closest("button")) return;
+      const rect = liveRail.getBoundingClientRect();
+      drag = { id:event.pointerId, dx:event.clientX-rect.left, dy:event.clientY-rect.top };
+      liveRail.style.left = rect.left + "px"; liveRail.style.top = rect.top + "px";
+      liveRail.style.right = "auto"; liveRail.style.bottom = "auto"; liveRail.style.transform = "none";
+      grip.setPointerCapture(event.pointerId);
+      liveRail.classList.add("avb-is-dragging");
+      event.preventDefault();
+    });
+    grip.addEventListener("pointermove", (event) => {
+      if (!drag || drag.id !== event.pointerId) return;
+      const x = Math.max(0, Math.min(innerWidth-liveRail.offsetWidth, event.clientX-drag.dx));
+      const y = Math.max(0, Math.min(innerHeight-liveRail.offsetHeight, event.clientY-drag.dy));
+      liveRail.style.left = x + "px"; liveRail.style.top = y + "px";
+    });
+    const stopDrag = (event) => {
+      if (!drag || drag.id !== event.pointerId) return;
+      drag = null; liveRail.classList.remove("avb-is-dragging");
+      try { localStorage.setItem(positionKey, JSON.stringify({x:liveRail.offsetLeft,y:liveRail.offsetTop})); } catch (_) {}
+    };
+    grip.addEventListener("pointerup", stopDrag);
+    grip.addEventListener("pointercancel", stopDrag);
+    $("#avb-rail-reset").addEventListener("click", resetPosition);
+    window.addEventListener("resize", applySavedPosition);
+    requestAnimationFrame(applySavedPosition);
     $("#avb-rail-all").addEventListener("click", openQuestions);
 
 

@@ -525,3 +525,15 @@ body.avb-live-ui #view,body.avb-live-ui .sec,body.avb-live-ui .play{max-width:10
 #avb-photo-list .avb-photo-open{display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;background:#e8f4f1!important}
 #avb-photo-list .avb-photo-open img{display:block!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;opacity:1!important;visibility:visible!important}
 #avb-photo-list .approved-photo.photo-load-error .avb-photo-open:after{content:"Photo indisponible — actualise la galerie";padding:18px;color:#075b62;font-weight:800;text-align:center}
+
+/* Panneau de questions librement déplaçable */
+#avb-live-rail{touch-action:pan-y}
+#avb-live-rail .avb-rail-grip{cursor:grab;user-select:none;touch-action:none}
+#avb-live-rail.avb-is-dragging .avb-rail-grip{cursor:grabbing}
+#avb-live-rail .avb-rail-grip>span{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#avb-live-rail .avb-rail-grip small{font-size:10px;font-weight:600;opacity:.8;letter-spacing:0}
+#avb-live-rail .avb-drag-symbol{font-size:20px;line-height:1;opacity:.9}
+#avb-live-rail .avb-rail-actions{display:flex;align-items:center;gap:7px}
+#avb-rail-reset{width:28px;height:28px;border:1px solid #ffffff80;border-radius:8px;background:#ffffff20;color:#fff;font-size:19px;cursor:pointer}
+body.avb-game-live main{padding-right:0!important}
+@media(max-width:850px){body.avb-game-live main{padding-bottom:30px!important}#avb-live-rail{max-height:min(48vh,420px)!important}}
