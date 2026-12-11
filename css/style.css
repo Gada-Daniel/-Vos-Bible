@@ -556,3 +556,27 @@ body.avb-game-live main{padding-right:0!important}
 .avb-delete-media:hover{background:#a21c25;border-color:#a21c25;color:#fff}
 .avb-delete-media:disabled{opacity:.55;cursor:wait}
 @media(max-width:600px){.avb-gallery-login{flex-direction:column}.avb-gallery-login input,.avb-gallery-login button{width:100%}.avb-delete-media{width:auto;min-height:40px}}
+
+
+/* Navigation par écrans : accueil sans défilement */
+body[data-v="home"] main{align-items:center;overflow:auto}
+.hub{max-width:1180px!important;margin:auto;padding:clamp(28px,6vh,72px) clamp(18px,4vw,48px);text-align:center}
+.hub h1{font-size:clamp(52px,8vw,112px);line-height:1;margin:8px 0}
+.hub h1 em{font-style:normal;color:var(--yel)}
+.hub>p{font-size:clamp(18px,2vw,26px);color:#ddd6fe;margin:0 0 32px}
+.hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:30px auto;max-width:900px}
+.hub-card{min-height:190px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:24px;border-radius:26px;border:1px solid var(--gb);background:var(--glass);color:#fff;cursor:pointer;backdrop-filter:blur(16px);box-shadow:0 18px 50px rgba(0,0,0,.24);transition:transform .2s,border-color .2s,background .2s}
+.hub-card:hover{transform:translateY(-5px);border-color:#c4b5fd;background:rgba(139,92,246,.2)}
+.hub-card>span{font-size:38px}.hub-card>b{font-size:clamp(22px,2.4vw,30px)}.hub-card>small{font-size:15px;color:#ddd6fe}.hub-card>strong{margin-top:auto;color:var(--yel)}
+.hub-progress{color:#c4b5fd;font-size:14px;margin-top:18px}
+.library-page{max-width:1400px!important;margin:0 auto;padding:34px clamp(18px,4vw,54px) 60px}
+.page-heading{display:flex;align-items:center;gap:24px;margin-bottom:32px}
+.page-heading h1{font-size:clamp(38px,5vw,68px);margin:4px 0}
+.page-heading p{color:#ddd6fe;margin:0;font-size:18px}
+.concept-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.concept-card{padding:30px;border:1px solid var(--gb);border-radius:24px;background:var(--glass);backdrop-filter:blur(16px)}
+.concept-card b{font-size:clamp(22px,2.4vw,30px);color:var(--yel)}
+.concept-card p{color:#ddd6fe;font-size:18px;line-height:1.55}
+body[data-v="jeux"] main,body[data-v="concept"] main{align-items:flex-start;overflow:auto}
+body[data-v="jeux"] #view,body[data-v="concept"] #view{width:100%}
+@media(max-width:760px){.lh{align-items:flex-start;gap:14px;flex-direction:column}.lh nav{width:100%;flex-wrap:wrap}.hub-grid,.concept-grid{grid-template-columns:1fr}.hub-card{min-height:150px}.page-heading{align-items:flex-start;flex-direction:column}}
