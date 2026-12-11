@@ -32,6 +32,63 @@ const save=()=>{try{localStorage.setItem("avb",JSON.stringify(teams))}catch(e){}
 let t=900,lastSet=900,run=false,iv=null,ac=null;
 const fmt=x=>String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0");
 function beep(n){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),b=ac.currentTime+i*.45;o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.5,b);g.gain.exponentialRampToValueAtTime(.001,b+.35);o.start(b);o.stop(b+.4)}}catch(e){}}
+
+// 🔊 Ambiance sonore globale — sons synthétisés, sans fichiers audio externes.
+(function(){
+ const KEY="avb-sounds-enabled";
+ let enabled=true;
+ try{enabled=localStorage.getItem(KEY)!=="off"}catch(e){}
+ let ctx=null;
+ const patterns={
+  click:[[520,0,.045,"sine",.045]],
+  nav:[[440,0,.07,"sine",.045],[660,.055,.09,"sine",.035]],
+  photo:[[660,0,.08,"sine",.04],[880,.07,.12,"sine",.035]],
+  notification:[[740,0,.12,"sine",.06],[988,.14,.16,"sine",.055],[1175,.34,.2,"sine",.045]],
+  success:[[523,0,.12,"sine",.06],[659,.12,.12,"sine",.06],[784,.24,.22,"sine",.06]],
+  error:[[260,0,.16,"triangle",.055],[190,.16,.22,"triangle",.05]]
+ };
+ function play(type){
+  if(!enabled)return;
+  try{
+   const AC=window.AudioContext||window.webkitAudioContext;
+   if(!AC)return;
+   ctx=ctx||new AC();
+   if(ctx.state==="suspended")ctx.resume();
+   (patterns[type]||patterns.click).forEach(([freq,delay,duration,wave,volume])=>{
+    const osc=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime+delay;
+    osc.type=wave;osc.frequency.setValueAtTime(freq,start);
+    gain.gain.setValueAtTime(.0001,start);
+    gain.gain.exponentialRampToValueAtTime(volume,start+.012);
+    gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+    osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+duration+.02);
+   });
+  }catch(e){}
+ }
+ function setEnabled(value){
+  enabled=!!value;
+  try{localStorage.setItem(KEY,enabled?"on":"off")}catch(e){}
+  const button=document.getElementById("avb-sound-toggle");
+  if(button){button.textContent=enabled?"🔊 Sons activés":"🔇 Sons désactivés";button.setAttribute("aria-pressed",String(enabled));}
+ }
+ function mount(){
+  if(document.getElementById("avb-sound-toggle"))return;
+  const button=document.createElement("button");
+  button.id="avb-sound-toggle";button.type="button";button.className="avb-sound-toggle";
+  button.addEventListener("click",()=>{setEnabled(!enabled);if(enabled)play("success")});
+  document.body.appendChild(button);setEnabled(enabled);
+ }
+ window.AVBSound={play,setEnabled,isEnabled:()=>enabled};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
+ document.addEventListener("click",event=>{
+  const target=event.target.closest&&event.target.closest("button,a,[role=button],.avb-photo-open");
+  if(!target||target.id==="avb-sound-toggle"||target.disabled)return;
+  const kind=target.matches(".avb-photo-open")?"photo":
+   target.matches("[data-g],.gc,.tile")?"nav":
+   target.matches("[data-a=reveal]")?"success":
+   target.matches("[data-a=draw]")?"photo":"click";
+  play(kind);
+ },true);
+})();
 function snd(ok){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();(ok?[[660,0],[880,.16]]:[[220,0],[160,.2]]).forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain(),b=ac.currentTime+d;o.type=ok?"sine":"sawtooth";o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.4,b);g.gain.exponentialRampToValueAtTime(.001,b+.3);o.start(b);o.stop(b+.35)})}catch(e){}}
 let q=0,shown=false,word="";
 function paint(){const el=$("tm");if(!el)return;el.textContent=fmt(t);const c=$("cb");c.classList.toggle("warn",run&&t<=10&&t>0);c.classList.toggle("end",t===0);$("tg").textContent=run?"⏸ Pause":t===0?"↺ Relancer":"▶ Lancer"}
