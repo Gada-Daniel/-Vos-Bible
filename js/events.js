@@ -216,7 +216,7 @@
     panel.id = "avb-photo-wall";
     panel.className = "sec question-wall";
     panel.innerHTML =
-      '<div class="question-head"><div><span class="eyebrow">SOUVENIRS DE LA RENCONTRE</span><h2>📸 Galerie photos</h2><p>Seules les photos approuvées par l’organisateur apparaissent ici.</p></div><button class="btn ghost" data-refresh-photos>↻ Actualiser</button></div>' +
+      '<div class="question-head"><div><span class="eyebrow">SOUVENIRS DE LA RENCONTRE</span><h2>📸🎥 Galerie photos et vidéos</h2><p>Les photos et vidéos partagées pendant la rencontre apparaissent ici.</p></div><button class="btn ghost" data-refresh-photos>↻ Actualiser</button></div>' +
       '<div id="avb-photo-status" role="status">Chargement des photos…</div><div id="avb-photo-list" class="photo-wall-grid"><p class="question-empty">Aucune photo validée pour le moment.</p></div>';
     anchor.after(panel);
     if (!$("#avb-photo-lightbox")) {
@@ -230,7 +230,7 @@
   async function loadPhotos() {
     if (!supabase) return;
     const result = await supabase.from("event_photos")
-      .select("id,storage_path,original_name,created_at")
+      .select("id,storage_path,original_name,created_at,media_type,content_type,file_size")
       .eq("event_id", EVENT_ID).eq("approved", true)
       .order("created_at", {ascending:false}).limit(80);
     if (result.error) throw result.error;
@@ -246,7 +246,8 @@
       if (!photoUrl) return "";
       const safeUrl = esc(photoUrl);
       const safeName = esc(photo.original_name || "Souvenir de la rencontre");
-      return '<figure class="approved-photo"><button type="button" class="avb-photo-open" data-photo-url="' + safeUrl + '" aria-label="Agrandir la photo"><img loading="lazy" decoding="async" src="' + safeUrl + '" alt="Photo de la rencontre" onerror="this.closest(\'figure\').classList.add(\'photo-load-error\');this.alt=\'Photo momentanément indisponible\'"></button><figcaption>' + safeName + '</figcaption></figure>';
+      if (photo.media_type === "video") return '<figure class="approved-photo approved-video"><video class="avb-gallery-video" controls playsinline preload="metadata" src="' + safeUrl + '"></video><figcaption>🎥 ' + safeName + '</figcaption></figure>';
+      return '<figure class="approved-photo"><button type="button" class="avb-photo-open" data-photo-url="' + safeUrl + '" aria-label="Agrandir la photo"><img loading="lazy" decoding="async" src="' + safeUrl + '" alt="Photo de la rencontre" onerror="this.closest(\\'figure\\').classList.add(\\'photo-load-error\\');this.alt=\\'Photo momentanément indisponible\\'"></button><figcaption>📸 ' + safeName + '</figcaption></figure>';
     }));
     const renderedCards = cards.filter(Boolean);
     if (list) list.innerHTML = renderedCards.join("") || '<p class="question-empty">Les photos validées ne sont pas accessibles pour le moment.</p>';
