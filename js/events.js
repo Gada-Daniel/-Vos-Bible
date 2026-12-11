@@ -14,7 +14,7 @@
   let organizerAuthorized = false;
 
   const mobileUrl = () => {
-    const url = new URL("./mobile/", location.href);
+    const url = new URL("/-Vos-Bible/mobile/", location.origin);
     url.searchParams.set("event", EVENT_ID);
     url.searchParams.set("name", "À Vos Bible");
     return url.href;
@@ -211,7 +211,7 @@
     if (link) link.href = mobileUrl();
   }
   function ensurePhotoPanel() {
-    const anchor = $(".event-callout");
+    const anchor = $(".event-callout") || $(".hub") || $(".land") || $("#view");
     if (!anchor || $("#avb-photo-wall")) return;
     const panel = document.createElement("section");
     panel.id = "avb-photo-wall";
