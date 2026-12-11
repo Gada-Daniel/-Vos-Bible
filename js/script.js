@@ -1,0 +1,116 @@
+// ✏️ MODIFIE ICI : titres, règles, équipes, objectifs
+const J=[
+{e:"🔨",t:"Les enchères bibliques",i:"Misez sur ce que votre équipe peut réussir… et tenez votre promesse !",r:["Chaque équipe reçoit un budget fictif.","L’animateur propose un défi biblique.","Les équipes misent sur ce qu’elles pensent pouvoir réussir.","L’équipe qui gagne l’enchère doit relever le défi.","Promesse tenue = points gagnés. Sinon, la mise est perdue."],q:"Par équipes",o:"Tenir ses promesses et garder un maximum de points"},
+{e:"🏃",t:"Le relais biblique",i:"Vite, mais sans se répéter !",r:["Les équipes se mettent en file.","Chacun son tour donne une réponse biblique : personnage, livre, lieu…","Interdit de répéter une réponse déjà donnée par son équipe.","La meilleure équipe gagne."],q:"Par équipes, en relais",o:"Ne jamais répéter une réponse"},
+{e:"🚫",t:"Le verset interdit",i:"Fais deviner sans dire les mots interdits.",r:["Un joueur tire une carte.","Il fait deviner le personnage ou l’histoire biblique à son équipe.","Il ne doit prononcer aucun mot interdit de sa carte.","Bonne réponse = 1 point."],q:"Un joueur fait deviner, son équipe répond",o:"Faire deviner sans les mots interdits"},
+{e:"❓",t:"C’est écrit ou pas ?",i:"Dans la Bible ou inventé ? Attention aux citations détournées !",r:["L’animateur lit une phrase.","Les équipes décident : écrit dans la Bible, ou inventé ?","Chaque équipe donne sa réponse.","Bonne réponse = 1 point."],q:"Par équipes",o:"Démasquer les fausses citations",m:"phrases",x:[
+["L’Éternel est mon berger : je ne manquerai de rien.",true,"Psaume 23:1"],
+["Aide-toi, le ciel t’aidera.",false,"Un proverbe, pas la Bible."],
+["Tout est possible à celui qui croit.",true,"Marc 9:23"],
+["La propreté est proche de la piété.",false,"Pas dans la Bible."],
+["Il y a plus de bonheur à donner qu’à recevoir.",true,"Actes 20:35"],
+["Heureux ceux qui ont de l’argent, car ils posséderont la terre.",false,"Jésus parle des débonnaires (Matthieu 5:5)."],
+["Ta parole est une lampe à mes pieds, et une lumière sur mon sentier.",true,"Psaume 119:105"],
+["Le Seigneur aide ceux qui s’aident eux-mêmes.",false,"Pas dans la Bible."],
+["Les derniers seront les premiers.",true,"Matthieu 20:16"],
+["Je puis tout par celui qui me fortifie.",true,"Philippiens 4:13"]]},
+{e:"⚖️",t:"Le tribunal",i:"Accuse ou défends, avec des versets !",r:["Une situation est présentée.","Une équipe accuse, l’autre défend.","Les deux argumentent avec des versets bibliques.","Le jury écoute et rend son verdict."],q:"Une équipe accuse, une défend, un jury juge",o:"Convaincre le jury avec des versets"},
+{e:"🎤",t:"Le prêche improvisé",i:"Un mot au hasard, une mini-prédication !",r:["Tire un mot au hasard : miroir, téléphone, chaussure, argent…","Tu as 30 secondes pour réfléchir.","Puis 1 minute pour improviser ta mini-prédication.","Relie le mot à un enseignement biblique et à un verset."],q:"Un participant à la fois",o:"Relier un mot à un enseignement et à un verset",p:[["30 s",30],["1 min",60]],m:"mots",x:["miroir","téléphone","chaussure","argent","clé","lunettes","montre","escalier","GPS","selfie","ballon","pluie","mur","pont","réveil","valise","bougie","batterie","sac à dos","pizza"]}
+];
+let v="home",k=0;const done=new Set(),$=id=>document.getElementById(id),N=J.length;
+const COL=["#ff9a00","#22d3ee","#a3e635","#f472b6","#facc15","#fb7185"];
+let teams=[];try{teams=JSON.parse(localStorage.getItem("avb")||"[]")}catch(e){}
+if(!teams.length)teams=[1,2,3].map(n=>({n:"Équipe "+n,s:0}));
+const save=()=>{try{localStorage.setItem("avb",JSON.stringify(teams))}catch(e){}};
+let t=900,lastSet=900,run=false,iv=null,ac=null;
+const fmt=x=>String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0");
+function beep(n){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),b=ac.currentTime+i*.45;o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.5,b);g.gain.exponentialRampToValueAtTime(.001,b+.35);o.start(b);o.stop(b+.4)}}catch(e){}}
+function snd(ok){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();(ok?[[660,0],[880,.16]]:[[220,0],[160,.2]]).forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain(),b=ac.currentTime+d;o.type=ok?"sine":"sawtooth";o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.4,b);g.gain.exponentialRampToValueAtTime(.001,b+.3);o.start(b);o.stop(b+.35)})}catch(e){}}
+let q=0,shown=false,word="";
+function paint(){const el=$("tm");if(!el)return;el.textContent=fmt(t);const c=$("cb");c.classList.toggle("warn",run&&t<=10&&t>0);c.classList.toggle("end",t===0);$("tg").textContent=run?"⏸ Pause":t===0?"↺ Relancer":"▶ Lancer"}
+function stop(){run=false;clearInterval(iv)}
+function setT(x){stop();t=lastSet=x;paint()}
+function resetT(){stop();t=lastSet=900}
+function toggle(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+if(run)stop();else{if(t===0)t=lastSet;run=true;iv=setInterval(()=>{t--;if(t<=0){t=0;stop();beep(3)}paint()},1000)}paint()}
+function openSc(o){const s=$("sc");s.hidden=!o;if(o)drawSc();else{save();if(v==="end")render()}}
+function drawSc(){$("sc").innerHTML=`<div class="ovh"><h2>🏅 Scores</h2><button class="tb" data-a="scx">✕ Fermer</button></div><div class="tg">${teams.map((x,i)=>`<div class="tc" style="--c:${COL[i%6]}"><input class="nm" data-n="${i}" value="${E(x.n)}"><div class="sv">${x.s}</div><div class="sb"><button data-sc="${i}" data-d="-1">−</button><button data-sc="${i}" data-d="1">+</button></div></div>`).join("")}</div><div class="rk" id="pk" style="text-align:center"></div><div class="ovf"><button class="tb" data-sc="pick">🎲 Qui commence ?</button><button class="tb" data-sc="add">＋ Équipe</button><button class="tb" data-sc="del">－ Équipe</button><button class="tb" data-sc="zero">↺ Scores à 0</button></div>`}
+function scAct(i,d){if(i==="pick"){$("pk").textContent="🎯 "+teams[Math.floor(Math.random()*teams.length)].n;return}if(i==="add"){if(teams.length<6)teams.push({n:"Équipe "+(teams.length+1),s:0})}else if(i==="del"){if(teams.length>1)teams.pop()}else if(i==="zero")teams.forEach(x=>x.s=0);else teams[+i].s+=+d;save();drawSc();drawCs()}
+document.addEventListener("input",e=>{if(e.target.dataset.n!==undefined){teams[+e.target.dataset.n].n=e.target.value;save()}});
+const E=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const saveD=()=>{try{localStorage.setItem("avb_d",JSON.stringify([...done]))}catch(e){}};
+try{JSON.parse(localStorage.getItem("avb_d")||"[]").forEach(n=>done.add(n))}catch(e){}
+const hist=()=>{try{return JSON.parse(localStorage.getItem("avb_h")||"[]")}catch(e){return[]}};
+function saveSes(){try{const H=hist();H.push({d:Date.now(),t:teams.map(x=>({n:x.n,s:x.s}))});localStorage.setItem("avb_h",JSON.stringify(H.slice(-10)))}catch(e){}}
+function land(){const H=hist().reverse().slice(0,5);return `<div class="land"><header class="lh"><b class="brand"><img src="assets/logo-epbomi.png" alt="EPBOMI"><span>À VOS BIBLE</span></b><nav><a data-s="jeux">Jeux</a><a data-s="concept">Concept</a><button class="tb" data-a="sc">🏅 Scores</button><button class="tb event-open" data-event-open>📱 Espace événement</button></nav></header>
+<section class="hero"><img class="hero-poster" src="assets/affiche-officielle.jpg" alt="Affiche officielle À Vos Bibles"><span class="eyebrow">EPBOMI · Soirées jeux bibliques</span><h1>Ta Bible.<br><em>Tes connaissances.</em><br>Ton défi.</h1><p>Six jeux d’équipe pour découvrir, mémoriser et vivre la Parole ensemble, projetés sur grand écran.</p><div class="cta"><button class="btn" data-s="jeux">Découvrir les jeux</button><button class="btn ghost" data-a="menu">Lancer la soirée ▶</button></div><div class="prog"><i style="width:${done.size/N*100}%"></i></div><small>${done.size} / ${N} jeux joués cette séance</small></section>
+<section class="sec" id="jeux"><h2>Les ${N} jeux</h2><div class="cards">${J.map((g,n)=>`<button class="gc" data-g="${n}"><i class="tl">${done.has(n)?"✓ Joué":"Jeu "+(n+1)}</i><span class="gi">${g.e}</span><b>${g.t}</b><small>${g.i}</small></button>`).join("")}</div></section>
+<section class="sec" id="concept"><h2>Le concept</h2><div class="facts"><div><b>${N}</b>jeux différents</div><div><b>15 min</b>par jeu</div><div><b>20–30</b>participants</div><div><b>15–23</b>ans</div></div><p>Compétition, créativité, humour, connaissance biblique et croissance spirituelle.</p></section><section class="sec event-callout"><h2>Une soirée à organiser ?</h2><p>Crée un événement, partage son QR code et invite les participants à envoyer leurs questions depuis leur téléphone.</p><button class="btn event-open" data-event-open>Créer mon événement →</button></section>
+${H.length?`<section class="sec"><h2>Dernières séances</h2><div class="hs">${H.map(x=>`<div><b>${new Date(x.d).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}</b><span>${x.t.map(y=>E(y.n)+" : "+y.s).join(" · ")}</span></div>`).join("")}</div></section>`:""}
+<footer class="lf">À Vos Bible · Soirée jeux bibliques</footer></div>`}
+const GS=!!window.gsap&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);
+if(GS){document.body.classList.add("gs");if(window.ScrollTrigger)gsap.registerPlugin(ScrollTrigger)}
+const Y=()=>innerWidth<800?24:48;
+function pop(sel,o){const el=document.querySelectorAll(sel);if(el.length)gsap.fromTo(el,{y:Y(),opacity:0,scale:.94},Object.assign({y:0,opacity:1,scale:1,duration:.7,ease:"power3.out",stagger:.08,clearProps:"transform,opacity"},o||{}))}
+function burst(n){const c=document.createElement("div");c.className="confetti";document.body.appendChild(c);for(let i=0;i<n;i++){const q=document.createElement("i");q.style.cssText=`left:50%;top:62%;background:${COL[i%6]};animation:none`;c.appendChild(q);const x=(Math.random()-.5)*innerWidth*1.3,up=innerHeight*(.2+Math.random()*.5);gsap.timeline({delay:Math.random()*.25}).to(q,{x:x*.6,y:-up,rotation:Math.random()*540,duration:.7+Math.random()*.4,ease:"power2.out"}).to(q,{x:x,y:innerHeight,rotation:"+="+(300+Math.random()*500),duration:1.8+Math.random()*1.2,ease:"power1.in"})}setTimeout(()=>c.remove(),4800)}
+function homeIn(){if(!GS)return;gsap.fromTo(".lh",{y:-70,opacity:0},{y:0,opacity:1,duration:.8,ease:"power3.out",clearProps:"transform,opacity"});pop(".hero > *",{delay:.25,stagger:.12});
+if(window.ScrollTrigger){const sel=".gc,.facts div,.hs div,.sec h2";gsap.set(sel,{opacity:0,y:60});ScrollTrigger.batch(sel,{start:"top 92%",once:true,onEnter:b=>gsap.to(b,{opacity:1,y:0,duration:.8,ease:"power3.out",stagger:.1,overwrite:true,clearProps:"transform,opacity"})})}}
+let lk="";
+function anim(){if(!GS)return;const key=v+":"+k,nw=key!==lk;lk=key;
+if(!nw){if(v==="play"){gsap.from(".big",{y:24,opacity:0,duration:.45,ease:"power3.out",clearProps:"all"});gsap.from(".ans.ok,.ans.ko",{scale:.5,opacity:0,duration:.55,ease:"back.out(2.2)",clearProps:"all"})}return}
+if(v==="home"){if(!$("intro"))homeIn();return}
+gsap.fromTo("#view > section",{opacity:0,y:30,scale:.98},{opacity:1,y:0,scale:1,duration:.55,ease:"power3.out",clearProps:"transform,opacity"});
+if(v==="menu")pop(".tile",{delay:.15});
+if(v==="intro"){gsap.timeline().from(".art",{scale:.3,rotation:-30,opacity:0,duration:1,ease:"back.out(1.6)"}).to(".art",{y:-16,rotation:3,duration:2.4,yoyo:true,repeat:-1,ease:"sine.inOut"});pop(".panel > *",{delay:.2})}
+if(v==="rules"){gsap.from(".ico",{scale:0,rotation:-90,duration:.7,ease:"back.out(2)"});pop("ol li",{delay:.2,stagger:.1});pop(".side .box",{delay:.3})}
+if(v==="end"){const c=document.querySelector(".end .confetti");if(c)c.remove();gsap.from(".crown",{scale:0,rotation:-200,duration:1.1,ease:"back.out(1.8)"});pop(".rk",{delay:.5});burst(120)}}
+if(GS){const sel=".gc,.tile,.btn:not(.enter)",H=el=>el.matches(".btn")?{y:-4,scale:1.04}:{y:-10,scale:1.03};
+document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const el=e.target.closest(sel);if(!el||el.contains(e.relatedTarget))return;gsap.to(el,Object.assign({duration:.35,ease:"power2.out",overwrite:"auto"},H(el)));const ic=el.querySelector(".gi,.te");if(ic)gsap.fromTo(ic,{rotation:-14},{rotation:0,duration:.9,ease:"elastic.out(1,.3)"})});
+document.addEventListener("pointerout",e=>{if(e.pointerType!=="mouse")return;const el=e.target.closest(sel);if(!el||el.contains(e.relatedTarget))return;gsap.to(el,{y:0,scale:1,duration:.35,ease:"power2.out",overwrite:"auto"})});
+document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(".btn:not(.enter),.tb");if(b)gsap.to(b,{scale:.93,duration:.1,overwrite:"auto"})});
+const up=e=>{const b=e.target.closest&&e.target.closest(".btn:not(.enter),.tb");if(b)gsap.to(b,{scale:b.matches(".btn")&&b.matches(":hover")?1.04:1,duration:.6,ease:"elastic.out(1,.4)",overwrite:"auto"})};
+document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up)}
+let cm=false;
+function drawCs(){const c=$("cs");if(!cm||v==="home"||v==="end"){c.hidden=true;return}c.hidden=false;const m=Math.max(...teams.map(x=>x.s));c.innerHTML=teams.map((x,i)=>`<div class="cc" style="--c:${COL[i%6]}"><button data-sc="${i}" data-d="-1" aria-label="Retirer un point">−</button><span><b>${E(x.n)}${x.s===m&&m>0?" 👑":""}</b><em>${x.s}</em></span><button data-sc="${i}" data-d="1" aria-label="Ajouter un point">+</button></div>`).join("")}
+function toggleCm(){cm=!cm;document.body.classList.toggle("cm",cm);$("cm").textContent=cm?"✕ Quitter le concours":"🏆 Mode concours";try{if(cm)document.documentElement.requestFullscreen();else if(document.fullscreenElement)document.exitFullscreen()}catch(e){}drawCs()}
+function render(){document.body.dataset.v=v;if(GS){gsap.killTweensOf(".art,.crown,.ico");if(window.ScrollTrigger)ScrollTrigger.getAll().forEach(t=>t.kill())}
+const g=J[k];let h="";
+$("top").hidden=v==="home";
+$("foot").hidden=!(v==="intro"||v==="rules"||v==="play");
+$("nx").hidden=v!=="rules";$("pl").hidden=!(v==="rules"&&g.m);
+$("nx").textContent=k===N-1?"Terminer ✓":"Jeu suivant →";
+$("dots").innerHTML=J.map((_,n)=>`<button class="dot ${(v==="intro"||v==="rules")&&n===k?"on":done.has(n)?"done":""}" data-g="${n}" aria-label="Jeu ${n+1}"></button>`).join("");
+if(v==="home")h=land();
+if(v==="menu")h=`<section class="menu"><h2 class="logo2">À VOS BIBLE</h2><div class="pill">Choisissez un jeu</div><div class="grid">${J.map((x,n)=>`<button class="tile ${done.has(n)?"done":""}" data-g="${n}"><i class="tl">Jeu ${n+1}</i><span class="te">${x.e}</span><b>${x.t}</b></button>`).join("")}</div></section>`;
+if(v==="intro")h=`<section class="intro"><div class="art">${g.e}</div><div class="panel"><span class="pill">Jeu ${k+1} / ${N}</span><h2 class="ttl">${g.t}</h2><p>${g.i}</p><button class="btn" data-a="next">Découvrir les règles →</button></div></section>`;
+if(v==="rules")h=`<section class="rules"><div class="head"><span class="ico">${g.e}</span><h2>${g.t}</h2><span class="pill">Jeu ${k+1} / ${N}</span></div><div class="cols"><div class="box"><span class="tag">📋 Règles du jeu</span><ol>${g.r.map(x=>`<li>${x}</li>`).join("")}</ol></div><div class="side"><div class="box"><span class="tag">▶ Déroulement</span><ul><li>👥 ${g.q}</li><li>⏱ Durée : 15 minutes</li><li>🎯 <b>Objectif</b> : ${g.o}</li></ul></div><div class="box chrono" id="cb"><span class="tag">⏱ Chrono</span><button class="tb tfx" data-a="tf">✕ Fermer</button><div class="tm" id="tm" data-a="tf">15:00</div><div class="cbtns"><button class="btn" id="tg" data-a="tog">▶ Lancer</button><button class="btn ghost" data-a="rst">↺</button><button class="btn ghost" data-a="tf">⛶</button>${[["15 min",900]].concat(g.p||[]).map(p=>`<button class="btn ghost" data-p="${p[1]}">${p[0]}</button>`).join("")}</div></div></div></div></section>`;
+if(v==="end")h=`<section class="end">${GS?"":`<div class="confetti">${Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${COL[i%6]};animation-delay:${Math.random()*3}s"></i>`).join("")}</div>`}<div class="crown">🏆</div><h1 class="logo"><span>BRAVO !</span></h1>${teams.map((x,i)=>({...x,c:COL[i%6]})).sort((a,b)=>b.s-a.s).map((x,n)=>`<div class="rk">${["🥇","🥈","🥉"][n]||"▪"} ${E(x.n)} : <b style="color:${x.c}">${x.s}</b></div>`).join("")}<div class="cta"><button class="btn" data-a="menu">Retour au menu</button><button class="btn ghost" data-a="newsess">Nouvelle séance</button></div></section>`;
+if(v==="play"){if(g.m==="phrases"){const x=g.x[q%g.x.length];h=`<section class="play"><div class="pill">${q%g.x.length+1} / ${g.x.length}</div><div class="big">« ${x[0]} »</div><div class="ans ${shown?(x[1]?"ok":"ko"):""}">${shown?(x[1]?"✅ C’est écrit ! "+x[2]:"❌ Inventé ! "+x[2]):"&nbsp;"}</div><div class="pbtn"><button class="btn ghost" data-a="pprev">←</button><button class="btn" data-a="reveal">👁 Voir la réponse</button><button class="btn ghost" data-a="pnext">→</button></div></section>`}else h=`<section class="play"><div class="pill">🎤 Mot du prêche</div><div class="big word">${word||"?"}</div><div class="pbtn"><button class="btn" data-a="draw">🎲 Tirer un mot</button></div><div class="box chrono" id="cb" style="max-width:760px;margin:36px auto 0"><span class="tag">⏱ Chrono</span><button class="tb tfx" data-a="tf">✕ Fermer</button><div class="tm" id="tm" data-a="tf">00:30</div><div class="cbtns"><button class="btn" id="tg" data-a="tog">▶ Lancer</button><button class="btn ghost" data-a="tf">⛶</button>${[["30 s",30],["1 min",60]].map(p=>`<button class="btn ghost" data-p="${p[1]}">${p[0]}</button>`).join("")}</div></div></section>`}
+$("view").innerHTML=h;if(v==="rules"||(v==="play"&&g.m==="mots"))paint();drawCs();anim();
+}
+function go(a){stop();
+if(a==="menu")v="menu";else if(a==="home")v="home";else if(a==="play"){v="play";q=0;shown=false;word="";if(J[k].m==="mots")t=lastSet=30}
+else if(a==="next"){if(v==="home")v="menu";else if(v==="intro")v="rules";else if(v==="rules"){done.add(k);saveD();if(k<N-1){k++;v="intro";resetT()}else{v="end";saveSes()}}else if(v==="end")v="menu"}
+else if(a==="back"){if(v==="play")v="rules";else if(v==="rules")v="intro";else if(v==="intro")v="menu";else if(v==="menu")v="home";else if(v==="end"){v="rules"}}
+render();
+}
+document.onclick=e=>{const b=e.target.closest("[data-a],[data-g],[data-p],[data-sc],[data-s]");if(!b)return;
+if(b.dataset.p){setT(+b.dataset.p);return}
+if(b.dataset.sc!==undefined){scAct(b.dataset.sc,b.dataset.d);return}
+if(b.dataset.s){const t=document.getElementById(b.dataset.s);if(t)t.scrollIntoView({behavior:"smooth"});return}
+const a=b.dataset.a;if(a==="newsess"){done.clear();teams.forEach(x=>x.s=0);saveD();save();k=0;v="menu";render();return}const G=J[k],L=G.x?G.x.length:0;
+if(a==="tf"){const c=$("cb");if(c)c.classList.toggle("full");return}
+if(a==="reveal"){shown=true;snd(G.x[q%L][1]);render();if(GS&&G.x[q%L][1])burst(28);return}
+if(a==="pnext"||a==="pprev"){q=(q+(a==="pnext"?1:L-1))%L;shown=false;render();return}
+if(a==="draw"){let w;do{w=G.x[Math.floor(Math.random()*L)]}while(w===word&&L>1);word=w;stop();t=lastSet=30;beep(1);render();return}
+if(a==="tog"){toggle();return}if(a==="rst"){setT(lastSet);return}if(a==="sc"){openSc(true);return}if(a==="scx"){openSc(false);return}
+if(b.dataset.g!==undefined){k=+b.dataset.g;v="intro";resetT();render()}else go(a)};
+document.onkeydown=e=>{if($("intro")){if(e.key==="Enter"||e.key===" "||e.key==="Escape"){e.preventDefault();enter()}return}if(e.target.tagName==="INPUT")return;const o=!$("sc").hidden;if(e.key==="Escape"){const c=$("cb");if(c&&c.classList.contains("full")){c.classList.remove("full");return}o?openSc(false):go("menu");return}if(o)return;
+if(v==="play"){const G=J[k];if(e.key==="ArrowRight"||e.key==="Enter"){e.preventDefault();document.querySelector(G.m==="mots"?"[data-a=draw]":shown?"[data-a=pnext]":"[data-a=reveal]").click();return}if(e.key===" "){e.preventDefault();if(G.m==="mots")toggle();return}}
+if(e.key===" "){e.preventDefault();if(v==="rules")toggle();else if(v!=="menu")go("next")}if(e.key==="ArrowRight"||e.key==="Enter"){e.preventDefault();if(v!=="menu")go("next")}if(e.key==="ArrowLeft")go("back");if(e.key==="s"||e.key==="S")openSc(true);if(e.key==="c"||e.key==="C")toggleCm();if(e.key==="t"||e.key==="T"){const c=$("cb");if(c)c.classList.toggle("full")}};
+$("fs").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+$("lt").innerHTML=[..."À VOS BIBLE"].map((c,i)=>c===" "?'<span class="sp"></span>':`<span style="animation-delay:${.5+i*.07}s">${c}</span>`).join("");
+function enter(){const e=$("intro");if(!e||e.dataset.x)return;e.dataset.x=1;if(GS){if(itl)itl.kill();homeIn();gsap.to(e,{opacity:0,scale:1.35,filter:"blur(14px)",duration:.9,ease:"power2.in",onComplete:()=>e.remove()})}else{e.classList.add("out");setTimeout(()=>e.remove(),1000)}}
+let itl;if(GS){$("intro").classList.add("g");itl=gsap.timeline();itl.fromTo(".mark",{opacity:0,y:20},{opacity:1,y:0,duration:1,ease:"power3.out"},.1).fromTo("#lt span:not(.sp)",{opacity:0,y:60,scale:.8,filter:"blur(12px)"},{opacity:1,y:0,scale:1,filter:"blur(0px)",duration:1.1,ease:"expo.out",stagger:.07},.5).to(".rays",{opacity:1,duration:3},.8).fromTo(".tg1",{opacity:0,y:20},{opacity:1,y:0,duration:1.2,ease:"power2.out"},2.2).fromTo(".enter",{opacity:0,y:20,scale:.9},{opacity:1,y:0,scale:1,duration:.9,ease:"back.out(1.8)"},3.3);gsap.to(".rays",{rotation:360,duration:90,ease:"none",repeat:-1})}
+$("cm").onclick=toggleCm;$("enter").onclick=enter;$("skip").onclick=enter;
+render();
