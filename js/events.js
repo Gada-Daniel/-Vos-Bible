@@ -249,6 +249,8 @@
   }
 
   ensureQuestionUI();
+  ensurePhotoPanel();
+  syncHomeQr();
   const gameObserver = new MutationObserver(() => {
     const playing = !!document.querySelector("#view .play");
     document.body.classList.toggle("avb-game-live", playing);
