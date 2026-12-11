@@ -599,3 +599,8 @@ body[data-v="jeux"] #view,body[data-v="concept"] #view{width:100%}
 #intro .skip{border:1px solid #ffffff35;background:#ffffff12;color:#fff;border-radius:999px;backdrop-filter:blur(10px)}
 @media(max-width:480px){#intro .poster-frame{width:min(58vw,220px)}#intro .lt{font-size:clamp(30px,8.7vw,43px)}#intro .edition-line{margin:7px 0 18px;letter-spacing:.16em}#intro .tg1{margin:16px 0 20px}}
 @media(prefers-reduced-motion:reduce){#intro .official-poster{animation:none}}
+
+/* Contrôle des effets sonores */
+.avb-sound-toggle{position:fixed;right:18px;bottom:18px;z-index:1200;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:11px 16px;background:rgba(35,13,72,.88);color:#fff;font:600 13px Inter,system-ui,sans-serif;box-shadow:0 8px 28px #0005;backdrop-filter:blur(14px);cursor:pointer;transition:transform .2s,background .2s}
+.avb-sound-toggle:hover{transform:translateY(-2px);background:rgba(91,33,182,.96)}
+@media(max-width:600px){.avb-sound-toggle{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));font-size:12px;padding:10px 13px}}
