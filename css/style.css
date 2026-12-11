@@ -881,3 +881,33 @@ body:not([data-v="home"]) #avb-photo-wall{display:none!important}
 #intro .skip{font-family:"Cinzel",Georgia,serif!important;font-size:10px!important;letter-spacing:.08em!important}
 @media(max-width:600px){#intro .ic{padding:42px 10px 18px!important}#intro .lt{font-size:clamp(35px,10vw,54px)!important;letter-spacing:.005em!important;margin-bottom:12px!important}#intro .lt:after{margin-top:12px!important}#intro .edition-lockup{padding:11px 22px 13px!important}#intro .edition-mark{font-size:62px!important}#intro .edition-line{font-size:13px!important;letter-spacing:.2em!important}#intro .edition-subtitle{font-size:7px!important;letter-spacing:.04em!important}#intro .poster-frame{width:min(53vw,210px)!important}#intro .tg1{font-size:12px!important}}
 @media(max-height:650px){#intro .lt{font-size:clamp(34px,6vw,68px)!important}#intro .edition-lockup{margin:4px auto 8px!important;padding:6px 20px!important}#intro .edition-mark{font-size:48px!important}#intro .poster-frame{width:min(28vw,150px)!important}#intro .tg1{margin:7px 0!important}}
+
+
+/* Correctif lisibilité du logo officiel dans l'introduction */
+#intro .poster-frame{
+  width:clamp(220px,32vw,350px)!important;
+  max-width:82vw!important;
+  max-height:none!important;
+  padding:10px!important;
+  flex:0 0 auto!important;
+  overflow:visible!important;
+}
+#intro .official-poster{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  max-width:100%!important;
+  max-height:42vh!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  opacity:1!important;
+  filter:none!important;
+}
+@media(max-width:600px){
+  #intro .poster-frame{width:min(68vw,260px)!important;max-height:none!important}
+  #intro .official-poster{max-height:38vh!important}
+}
+@media(max-height:700px){
+  #intro .poster-frame{width:clamp(170px,24vw,245px)!important}
+  #intro .official-poster{max-height:32vh!important}
+}
