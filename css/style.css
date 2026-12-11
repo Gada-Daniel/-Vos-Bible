@@ -779,3 +779,41 @@ body[data-v="jeux"] #view,body[data-v="concept"] #view{width:100%}
   #avb-photo-wall .avb-gallery-login{grid-template-columns:minmax(0,1fr)!important}
   #avb-photo-wall #avb-organizer-login{max-width:none!important}
 }
+
+
+/* ===== Accueil : navigation toujours visible sans dézoom ===== */
+body[data-v="home"] main{align-items:flex-start!important;justify-content:center!important;overflow-x:hidden!important;overflow-y:auto!important;padding:0 clamp(12px,2.4vw,32px) 28px!important}
+body[data-v="home"] #view{width:100%!important;min-width:0!important}
+body[data-v="home"] .land{width:100%!important;max-width:1600px!important;margin:0 auto!important}
+body[data-v="home"] .lh{position:relative!important;top:auto!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:12px 22px!important;width:100%!important;padding:14px clamp(12px,2.2vw,30px)!important}
+body[data-v="home"] .lh .brand{flex:0 0 auto!important;min-width:0!important}
+body[data-v="home"] .lh nav{display:flex!important;flex:1 1 620px!important;min-width:0!important;justify-content:flex-end!important;align-items:center!important;flex-wrap:wrap!important;gap:9px!important}
+body[data-v="home"] .lh nav .tb{flex:0 1 auto!important;min-width:0!important;padding:9px clamp(11px,1.35vw,20px)!important;font-size:clamp(13px,1.35vw,19px)!important;line-height:1.2!important;white-space:normal!important}
+body[data-v="home"] .hub{width:100%!important;max-width:1200px!important;padding:clamp(18px,3vh,38px) clamp(10px,2vw,24px) 24px!important;margin:0 auto!important}
+body[data-v="home"] .hub h1{font-size:clamp(42px,6.3vw,86px)!important}
+body[data-v="home"] .hub>p{margin-bottom:clamp(14px,2vh,24px)!important;font-size:clamp(16px,1.7vw,22px)!important}
+body[data-v="home"] .hub-grid{width:100%!important;max-width:940px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:clamp(10px,1.5vw,16px)!important;margin:clamp(14px,2vh,22px) auto!important}
+body[data-v="home"] .hub-card{min-height:clamp(125px,18vh,172px)!important;padding:clamp(14px,1.8vw,22px)!important;gap:7px!important}
+body[data-v="home"] .hub-card>span{font-size:clamp(26px,3vw,36px)!important}
+body[data-v="home"] .hub-card>b{font-size:clamp(19px,2vw,26px)!important}
+body[data-v="home"] .hub-card>small{font-size:clamp(12px,1.2vw,14px)!important}
+body[data-v="home"] .hub-progress{margin-top:10px!important}
+body[data-v="home"] #avb-photo-wall{margin-top:24px!important}
+body:not([data-v="home"]) #avb-photo-wall{display:none!important}
+@media(max-width:900px){
+ body[data-v="home"] .lh{justify-content:center!important}
+ body[data-v="home"] .lh .brand{width:100%!important;justify-content:center!important}
+ body[data-v="home"] .lh nav{flex:1 1 100%!important;justify-content:center!important}
+ body[data-v="home"] .lh nav .tb{font-size:14px!important;padding:9px 13px!important}
+}
+@media(max-width:560px){
+ body[data-v="home"] main{padding:0 10px 20px!important}
+ body[data-v="home"] .hub{padding-top:18px!important}
+ body[data-v="home"] .hub-grid{grid-template-columns:1fr!important;max-width:440px!important}
+ body[data-v="home"] .hub-card{min-height:118px!important}
+}
+@media(max-height:760px) and (min-width:901px){
+ body[data-v="home"] .hub{padding-top:12px!important}
+ body[data-v="home"] .hub-card{min-height:112px!important}
+ body[data-v="home"] .hub-card>span{font-size:27px!important}
+}
