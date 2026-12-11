@@ -1004,3 +1004,13 @@ body[data-v="home"] #avb-photo-wall *::after{box-sizing:border-box}
   #avb-photo-wall .avb-gallery-head-actions{width:100%!important;justify-content:space-between!important}
   .avb-gallery-shortcut{justify-content:flex-start!important;padding:12px 14px!important}
 }
+
+/* Barre de navigation compacte : commandes et accès admin sans chevauchement */
+.top{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:10px 14px;max-width:100%;}
+.top .tb{font-size:clamp(11px,1.15vw,15px);padding:8px 12px;white-space:nowrap;}
+.top .dots{flex:1 1 36px;min-width:24px;gap:5px;}
+.top .dot{width:10px;height:10px;flex:0 0 10px;}
+.top .avb-admin-toolbar{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(120deg,#f8df91,#d6aa48);color:#32106f!important;border-color:#d7b85c!important;font-size:12px!important;font-weight:900;}
+.top .avb-sound-toggle{padding:8px 11px;font-size:12px;}
+@media(max-width:700px){.top{gap:6px;padding:8px 8px;}.top .tb{font-size:11px;padding:7px 9px;}.top .dots{display:none;}.top .avb-sound-toggle{font-size:11px;padding:7px 9px;}}
+@media(max-width:390px){.top{gap:5px;padding:7px 5px;}.top .tb{font-size:10px;padding:6px 7px;}.top .avb-sound-toggle{font-size:10px;padding:6px 7px;}}
