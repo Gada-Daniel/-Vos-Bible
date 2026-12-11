@@ -449,3 +449,29 @@ body.avb-game-live .play{max-width:100%}
 #intro .enter{background:linear-gradient(#ffdf66,#f5a51c)!important;color:#073b3b!important;border:3px solid white!important;box-shadow:0 7px 0 #a85e16,0 15px 35px #002d3855!important;padding:16px 30px!important;font-size:17px}
 @keyframes avb-poster-float{to{transform:translateY(-9px) rotate(-1deg)}}
 @media(max-width:480px){#intro .official-poster{width:min(66vw,250px)}#intro .lt{font-size:clamp(22px,6.4vw,34px)}}
+
+
+/* Dock communautaire permanent : questions + photos sur toutes les pages */
+#avb-live-rail{display:flex!important;position:fixed;z-index:1450;right:14px;bottom:14px;top:auto;transform:none;width:min(350px,29vw);max-height:min(78vh,760px);overflow:hidden;flex-direction:column;border:3px solid #fff;border-radius:22px;background:linear-gradient(160deg,#f9fffc,#dff8f2);color:#073b3b;box-shadow:0 9px 0 #087f83,0 18px 48px #001c2b66}
+#avb-live-rail>header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:linear-gradient(120deg,#075b62,#087f83);color:#fff;font-size:12px;letter-spacing:.04em}
+#avb-rail-count{display:grid;place-items:center;min-width:27px;height:27px;border-radius:50%;background:#f4b51c;color:#073b3b}
+.avb-rail-section{padding:9px 10px 0;min-height:0}
+.avb-rail-section h3{margin:4px 2px 8px;font-size:13px;color:#075b62}
+#avb-rail-list,#avb-rail-photos{display:grid;gap:7px;max-height:23vh;overflow:auto}
+.avb-rail-item{padding:9px 10px;border:2px solid #ccece3;border-radius:13px;background:#fff;animation:avb-rail-in .3s ease both}
+.avb-rail-item b{font-size:12px;color:#087f83}
+.avb-rail-item time{float:right;font-size:10px;color:#668887}
+.avb-rail-item p{margin:5px 0 0;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.avb-rail-empty{margin:0;padding:7px 4px;color:#527575;font-size:12px;line-height:1.4}
+#avb-live-rail button{margin:7px 0 0;border:0;border-radius:10px;padding:8px;background:#f4b51c;color:#073b3b;font-size:12px;font-weight:900;cursor:pointer;width:100%}
+#avb-rail-photos .approved-photo{margin:0;display:grid;grid-template-columns:58px 1fr;align-items:center;gap:8px;border:1px solid #ccece3;border-radius:10px;padding:5px;background:#fff}
+#avb-rail-photos .approved-photo img{width:58px;height:48px;object-fit:cover;border-radius:7px}
+#avb-rail-photos .approved-photo figcaption{font-size:11px;color:#315d5d;overflow-wrap:anywhere}
+body.avb-live-ui main{padding-right:min(31vw,370px);padding-bottom:30px}
+#avb-live-toast{z-index:1500}
+@media(max-width:850px){
+ #avb-live-rail{right:8px;bottom:8px;width:min(310px,calc(100vw - 16px));max-height:38vh}
+ body.avb-live-ui main{padding-right:0;padding-bottom:42vh}
+ #avb-rail-list,#avb-rail-photos{max-height:12vh}
+}
+@media(max-width:480px){#avb-live-rail{width:calc(100vw - 16px)}}

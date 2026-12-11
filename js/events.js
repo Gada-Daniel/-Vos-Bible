@@ -42,9 +42,14 @@
 
     const liveRail = document.createElement("aside");
     liveRail.id = "avb-live-rail";
-    liveRail.innerHTML = '<header><span>🔴 QUESTIONS EN DIRECT</span><b id="avb-rail-count">0</b></header><div id="avb-rail-list"><p>En attente des questions…</p></div><button type="button" id="avb-rail-all">Voir toutes les questions</button>';
+    liveRail.innerHTML = '<header><span>🔴 À VOS BIBLE · EN DIRECT</span><b id="avb-rail-count">0</b></header><section class="avb-rail-section"><h3>💬 Questions du public</h3><div id="avb-rail-list"><p>En attente des questions…</p></div><button type="button" id="avb-rail-all">Toutes les questions</button></section><section class="avb-rail-section"><h3>📸 Photos partagées</h3><div id="avb-rail-photos"><p>En attente des photos…</p></div><button type="button" id="avb-rail-gallery">Voir la galerie</button></section>';
     document.body.append(liveRail);
     $("#avb-rail-all").addEventListener("click", openQuestions);
+    $("#avb-rail-gallery").addEventListener("click", () => {
+      const wall = $("#avb-photo-wall");
+      if (wall) wall.scrollIntoView({behavior:"smooth",block:"start"});
+      else goToPhotoGallery();
+    });
 
     const drawer = document.createElement("aside");
     drawer.id = "avb-question-drawer";
@@ -98,7 +103,7 @@
     const rail = $("#avb-rail-list");
     const railCount = $("#avb-rail-count");
     if (rail) {
-      const latest = questions.slice(0, 5);
+      const latest = questions.slice(0, 6);
       rail.innerHTML = latest.length ? latest.map((item) =>
         '<article class="avb-rail-item"><b>' + esc(item.first_name || "Anonyme") + '</b><time>' +
         (item.created_at ? new Date(item.created_at).toLocaleTimeString("fr-FR", {hour:"2-digit",minute:"2-digit"}) : "") +
@@ -123,6 +128,10 @@
       '</article>'
     ).join("");
     updateLauncher();
+  }
+  function goToPhotoGallery() {
+    const gallery = $("#avb-photo-wall");
+    if (gallery) gallery.scrollIntoView({behavior:"smooth",block:"start"});
   }
   function showToast(item) {
     const toast = $("#avb-live-toast");
@@ -185,12 +194,17 @@
       return;
     }
     const bucket = config.bucket || "event-photos";
-    const cards = await Promise.all(result.data.map(async (photo) => {
+    const cards = await Promise.all(result.data.slice(0, 8).map(async (photo) => {
       const signed = await supabase.storage.from(bucket).createSignedUrl(photo.storage_path, 3600);
       if (signed.error || !signed.data) return "";
       return '<figure class="approved-photo"><img loading="lazy" src="' + esc(signed.data.signedUrl) + '" alt="Souvenir de la rencontre"><figcaption>' + esc(photo.original_name || "Souvenir de la rencontre") + '</figcaption></figure>';
     }));
-    list.innerHTML = cards.filter(Boolean).join("") || '<p class="question-empty">Les photos validées ne sont pas accessibles pour le moment.</p>';
+    const renderedCards = cards.filter(Boolean);
+    list.innerHTML = renderedCards.join("") || '<p class="question-empty">Les photos validées ne sont pas accessibles pour le moment.</p>';
+    const railPhotos = $("#avb-rail-photos");
+    if (railPhotos) {
+      railPhotos.innerHTML = renderedCards.length ? renderedCards.slice(0,4).join("") : '<p class="avb-rail-empty">Les photos envoyées apparaîtront ici.</p>';
+    }
     const status = $("#avb-photo-status");
     if (status) status.textContent = "Galerie mise à jour · " + result.data.length + " photo(s) validée(s).";
   }
@@ -252,13 +266,12 @@
   ensurePhotoPanel();
   syncHomeQr();
   const gameObserver = new MutationObserver(() => {
-    const playing = !!document.querySelector("#view .play");
-    document.body.classList.toggle("avb-game-live", playing);
+    document.body.classList.add("avb-live-ui");
   });
   const gameView = $("#view");
   if (gameView) {
     gameObserver.observe(gameView, {childList:true,subtree:true});
-    document.body.classList.toggle("avb-game-live", !!document.querySelector("#view .play"));
+    document.body.classList.add("avb-live-ui");
   }
   document.addEventListener("click", (event) => {
     if (event.target.closest("[data-event-open]")) getEventModal().classList.add("show");
@@ -268,7 +281,7 @@
   if (view) new MutationObserver(() => {
     syncHomeQr();
     ensurePhotoPanel();
-    if ($("#avb-photo-wall") && supabase) loadPhotos().catch(() => {});
+    if (supabase) loadPhotos().catch(() => {});
   }).observe(view, {childList:true,subtree:true});
   syncHomeQr();
   connect();

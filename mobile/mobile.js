@@ -59,7 +59,7 @@
       context.drawImage(decoded.image, 0, 0, canvas.width, canvas.height);
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
       if (!blob) throw new Error("La compression de la photo a échoué.");
-      if (blob.size > 10 * 1024 * 1024) throw new Error("Cette photo dépasse encore la limite de 10 Mo après compression.");
+      if (blob.size > 20 * 1024 * 1024) throw new Error("Cette photo dépasse encore la limite de 20 Mo après compression.");
       return blob;
     } finally {
       decoded.cleanup();
