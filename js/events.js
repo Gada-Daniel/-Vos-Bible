@@ -339,10 +339,10 @@
           if (!item) return;
           questions = [item, ...questions.filter((q) => String(q.id) !== String(item.id))].slice(0,100);
           renderQuestions();
-          showToast(item);
+          showToast(item);\n          if (window.AVBSound) window.AVBSound.play("notification");
         })
         .on("postgres_changes", {event:"UPDATE",schema:"public",table:"event_questions",filter:"event_id=eq.avb-live"}, () => loadQuestions().catch(showReadError))
-        .on("postgres_changes", {event:"INSERT",schema:"public",table:"event_photos",filter:"event_id=eq.avb-live"}, () => loadPhotos().catch(() => {}))
+        .on("postgres_changes", {event:"INSERT",schema:"public",table:"event_photos",filter:"event_id=eq.avb-live"}, () => { if (window.AVBSound) window.AVBSound.play("photo"); loadPhotos().catch(() => {}); })
         .subscribe((status) => {
           const el = $("#avb-question-live-status");
           if (el && status === "SUBSCRIBED") el.textContent = "Connecté en direct · prêt à recevoir les questions.";
