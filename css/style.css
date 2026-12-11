@@ -924,3 +924,51 @@ body:not([data-v="home"]) #avb-question-launcher{
 }
 body[data-v="home"] #avb-live-rail{display:flex!important;flex-direction:column!important}
 body[data-v="home"] #avb-question-launcher{display:block!important}
+
+
+/* Stabilisation responsive après rotation / changement de dimensions d'écran */
+body[data-v="home"] main,
+body[data-v="home"] #view,
+body[data-v="home"] .land{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  min-height:0!important;
+}
+body[data-v="home"] .land{
+  overflow:visible!important;
+  margin:0 auto!important;
+}
+body[data-v="home"] .hub{
+  display:block!important;
+  float:none!important;
+  clear:both!important;
+  width:min(100%,1200px)!important;
+  max-width:1200px!important;
+  margin:0 auto!important;
+}
+body[data-v="home"] #avb-photo-wall{
+  position:relative!important;
+  inset:auto!important;
+  float:none!important;
+  clear:both!important;
+  display:block!important;
+  box-sizing:border-box!important;
+  width:min(1160px,calc(100% - 32px))!important;
+  max-width:calc(100% - 32px)!important;
+  min-width:0!important;
+  margin:28px auto 48px!important;
+  transform:none!important;
+}
+body[data-v="home"] #avb-photo-wall *,
+body[data-v="home"] #avb-photo-wall *::before,
+body[data-v="home"] #avb-photo-wall *::after{box-sizing:border-box}
+@media(orientation:landscape) and (max-height:650px){
+  body[data-v="home"] .hub{padding-top:16px!important;padding-bottom:12px!important}
+  body[data-v="home"] #avb-photo-wall{width:min(1040px,calc(100% - 28px))!important;max-width:calc(100% - 28px)!important;margin:20px auto 36px!important}
+}
+@media(max-width:900px){
+  body[data-v="home"] #avb-photo-wall{width:calc(100% - 24px)!important;max-width:calc(100% - 24px)!important;margin:22px auto 34px!important}
+}
