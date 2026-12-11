@@ -42,14 +42,10 @@
 
     const liveRail = document.createElement("aside");
     liveRail.id = "avb-live-rail";
-    liveRail.innerHTML = '<header><span>🔴 À VOS BIBLE · EN DIRECT</span><b id="avb-rail-count">0</b></header><section class="avb-rail-section"><h3>💬 Questions du public</h3><div id="avb-rail-list"><p>En attente des questions…</p></div><button type="button" id="avb-rail-all">Toutes les questions</button></section><section class="avb-rail-section"><h3>📸 Photos partagées</h3><div id="avb-rail-photos"><p>En attente des photos…</p></div><button type="button" id="avb-rail-gallery">Voir la galerie</button></section>';
+    liveRail.innerHTML = '<header><span>🔴 QUESTIONS EN DIRECT</span><b id="avb-rail-count">0</b></header><section class="avb-rail-section"><h3>💬 Questions du public</h3><div id="avb-rail-list"><p>En attente des questions…</p></div><button type="button" id="avb-rail-all">Toutes les questions</button></section>';
     document.body.append(liveRail);
     $("#avb-rail-all").addEventListener("click", openQuestions);
-    $("#avb-rail-gallery").addEventListener("click", () => {
-      const wall = $("#avb-photo-wall");
-      if (wall) wall.scrollIntoView({behavior:"smooth",block:"start"});
-      else goToPhotoGallery();
-    });
+
 
     const drawer = document.createElement("aside");
     drawer.id = "avb-question-drawer";
@@ -179,6 +175,13 @@
       '<div class="question-head"><div><span class="eyebrow">SOUVENIRS DE LA RENCONTRE</span><h2>📸 Galerie photos</h2><p>Seules les photos approuvées par l’organisateur apparaissent ici.</p></div><button class="btn ghost" data-refresh-photos>↻ Actualiser</button></div>' +
       '<div id="avb-photo-status" role="status">Chargement des photos…</div><div id="avb-photo-list" class="photo-wall-grid"><p class="question-empty">Aucune photo validée pour le moment.</p></div>';
     anchor.after(panel);
+    if (!$("#avb-photo-lightbox")) {
+      const lightbox = document.createElement("div");
+      lightbox.id = "avb-photo-lightbox";
+      lightbox.innerHTML = '<button type="button" aria-label="Fermer">×</button><img alt="Photo en grand format">';
+      document.body.append(lightbox);
+      lightbox.addEventListener("click", () => lightbox.classList.remove("show"));
+    }
   }
   async function loadPhotos() {
     if (!supabase) return;
@@ -190,22 +193,16 @@
     const list = $("#avb-photo-list");
     if (!result.data.length) {
       if (list) list.innerHTML = '<p class="question-empty">Aucune photo validée pour le moment.</p>';
-      const railPhotos = $("#avb-rail-photos");
-      if (railPhotos) railPhotos.innerHTML = '<p class="avb-rail-empty">Les photos envoyées apparaîtront ici.</p>';
       return;
     }
     const bucket = config.bucket || "event-photos";
     const cards = await Promise.all(result.data.slice(0, 8).map(async (photo) => {
       const signed = await supabase.storage.from(bucket).createSignedUrl(photo.storage_path, 3600);
       if (signed.error || !signed.data) return "";
-      return '<figure class="approved-photo"><img loading="lazy" src="' + esc(signed.data.signedUrl) + '" alt="Souvenir de la rencontre"><figcaption>' + esc(photo.original_name || "Souvenir de la rencontre") + '</figcaption></figure>';
+      return '<figure class="approved-photo"><button type="button" class="avb-photo-open" data-photo-url="' + esc(signed.data.signedUrl) + '" aria-label="Agrandir la photo"><img loading="lazy" src="' + esc(signed.data.signedUrl) + '" alt="Photo de la rencontre"></button><figcaption>' + esc(photo.original_name || "Souvenir de la rencontre") + '</figcaption></figure>';
     }));
     const renderedCards = cards.filter(Boolean);
     if (list) list.innerHTML = renderedCards.join("") || '<p class="question-empty">Les photos validées ne sont pas accessibles pour le moment.</p>';
-    const railPhotos = $("#avb-rail-photos");
-    if (railPhotos) {
-      railPhotos.innerHTML = renderedCards.length ? renderedCards.slice(0,4).join("") : '<p class="avb-rail-empty">Les photos envoyées apparaîtront ici.</p>';
-    }
     const status = $("#avb-photo-status");
     if (status) status.textContent = "Galerie mise à jour · " + result.data.length + " photo(s) validée(s).";
   }
@@ -275,6 +272,13 @@
     document.body.classList.add("avb-live-ui");
   }
   document.addEventListener("click", (event) => {
+    const photoButton = event.target.closest(".avb-photo-open");
+    if (photoButton) {
+      const lightbox = $("#avb-photo-lightbox");
+      const image = lightbox && lightbox.querySelector("img");
+      if (image) image.src = photoButton.dataset.photoUrl;
+      if (lightbox) lightbox.classList.add("show");
+    }
     if (event.target.closest("[data-event-open]")) getEventModal().classList.add("show");
     if (event.target.closest("[data-refresh-photos]")) loadPhotos().catch(() => {});
   });

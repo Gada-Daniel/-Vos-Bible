@@ -488,3 +488,34 @@ body.avb-live-ui main{padding-right:min(31vw,370px);padding-bottom:30px}
 @keyframes avb-scene-pop{0%,12%,100%{transform:translateY(0) scale(1)}5%{transform:translateY(-13px) scale(1.09)}}
 @keyframes avb-video-rays{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.avb-video-screen:before,.avb-video-scenes span{animation:none}}
+
+/* Rééquilibrage de la mise en page : le fil des questions ne coupe plus le site */
+#avb-live-rail{display:none!important;position:fixed!important;z-index:1450!important;right:16px!important;top:auto!important;bottom:16px!important;transform:none!important;width:min(330px,calc(100vw - 32px))!important;max-height:min(42vh,420px)!important;overflow:hidden!important;flex-direction:column!important;border:2px solid #fff!important;border-radius:20px!important;background:#f8fffc!important;box-shadow:0 8px 0 #087f83,0 18px 40px #001c2b55!important}
+body.avb-live-ui #avb-live-rail{display:flex!important}
+#avb-live-rail>header{flex:0 0 auto;padding:11px 14px!important}
+#avb-rail-list{display:grid!important;gap:8px!important;padding:10px!important;overflow-y:auto!important;min-height:0!important;max-height:28vh!important}
+#avb-rail-all{flex:0 0 auto;margin:0 10px 10px!important}
+body.avb-live-ui main,body.avb-game-live main{padding-right:0!important;padding-bottom:24px!important;width:100%!important;max-width:100%!important}
+body.avb-live-ui #view,body.avb-live-ui .sec,body.avb-live-ui .play{max-width:100%!important}
+.avb-rail-section{min-height:0!important;padding:8px 10px 0!important}
+.avb-rail-section h3{margin:2px 3px 6px!important}
+#avb-rail-photos{display:none!important}
+/* Galerie photo indépendante : grandes images, grille claire, agrandissement au clic */
+#avb-photo-wall{display:block!important;width:min(1200px,96%)!important;max-width:1200px!important;margin:34px auto!important;padding:clamp(18px,3vw,32px)!important;border:2px solid #d5f1e8!important;border-radius:28px!important;background:linear-gradient(160deg,#fff,#eafaf4)!important;box-shadow:0 8px 0 #087f83,0 20px 50px #002c3540!important;color:#073b3b!important}
+#avb-photo-wall .question-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;flex-wrap:wrap!important}
+#avb-photo-wall h2{color:#075b62!important;font-size:clamp(24px,3vw,36px)!important}
+#avb-photo-list.photo-wall-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))!important;gap:18px!important;margin-top:22px!important}
+#avb-photo-list .approved-photo{display:flex!important;flex-direction:column!important;gap:0!important;overflow:hidden!important;margin:0!important;border:2px solid #d8eee7!important;border-radius:18px!important;background:#fff!important;box-shadow:0 5px 16px #064c4c18!important}
+#avb-photo-list .avb-photo-open{display:block!important;width:100%!important;height:clamp(220px,26vw,340px)!important;padding:0!important;border:0!important;background:#eaf5f2!important;cursor:zoom-in!important}
+#avb-photo-list .approved-photo img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;background:#eaf5f2!important}
+#avb-photo-list .approved-photo figcaption{padding:10px 13px!important;font-size:13px!important;color:#315d5d!important;overflow-wrap:anywhere!important}
+#avb-photo-lightbox{display:none;position:fixed;z-index:2200;inset:0;background:#001d25ed;align-items:center;justify-content:center;padding:4vh 4vw}
+#avb-photo-lightbox.show{display:flex}
+#avb-photo-lightbox img{display:block;max-width:92vw;max-height:90vh;width:auto;height:auto;object-fit:contain;border:3px solid white;border-radius:12px;box-shadow:0 15px 55px #0009}
+#avb-photo-lightbox button{position:absolute;top:18px;right:22px;width:46px;height:46px;border:0;border-radius:50%;background:#fff;color:#064c4c;font-size:32px;font-weight:900;cursor:pointer}
+@media(max-width:850px){
+ #avb-live-rail{right:10px!important;bottom:10px!important;width:min(310px,calc(100vw - 20px))!important;max-height:32vh!important}
+ #avb-rail-list{max-height:20vh!important}
+ #avb-photo-list.photo-wall-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))!important;gap:10px!important}
+ #avb-photo-list .avb-photo-open{height:220px!important}
+}
