@@ -542,3 +542,5 @@ body.avb-game-live main{padding-right:0!important}
 #avb-photo-list .approved-video video{display:block;width:100%;height:clamp(220px,26vw,340px);object-fit:contain;background:#102e32;border-radius:14px}
 #avb-photo-list .approved-video figcaption{padding:10px 13px;font-size:13px;color:#315d5d;overflow-wrap:anywhere}
 @media(max-width:850px){#avb-photo-list .approved-video video{height:220px}}
+
+#avb-photo-list .avb-video-error{margin:8px 0;padding:10px 12px;border-radius:12px;background:#fff0d6;color:#713d00;font-size:13px;font-weight:700;line-height:1.45}#avb-photo-list .avb-video-download{display:inline-block;margin:4px 10px 8px;color:#075b62;font-size:13px;font-weight:800;text-decoration:underline}
