@@ -293,3 +293,10 @@ main,.top,.foot{z-index:1}.lh{background:rgba(4,51,59,.82)!important;border-bott
 .scan-card img{width:160px;height:160px;object-fit:contain;border-radius:12px}
 .scan-card p{color:#35666a}
 @media(max-width:600px){.scan-card img{width:130px;height:130px}.question-wall{margin:24px 12px 50px}}
+
+/* Galerie des photos approuvées */
+.photo-wall-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.approved-photo{margin:0;padding:10px;border:3px solid #fff;border-radius:22px;background:#fff;color:#073b3b;box-shadow:0 6px 0 #f4b51c;overflow:hidden}
+.approved-photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px}
+.approved-photo figcaption{padding:9px 3px 2px;font-size:.82rem;font-weight:800;overflow-wrap:anywhere}
+#avb-photo-status{margin:18px 0;padding:12px 16px;border-radius:16px;background:#ffffff20;color:#fff}

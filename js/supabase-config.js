@@ -1,7 +1,8 @@
-// Configuration Supabase publique. Renseigner les valeurs depuis Project Settings > API.
-// Utiliser uniquement la clé anon/publishable. JAMAIS la clé service_role.
+// Configuration publique Supabase pour À Vos Bible.
+// La clé sb_publishable est conçue pour être utilisée dans le navigateur.
+// Ne jamais placer ici une clé sb_secret ou service_role.
 window.AVB_SUPABASE = {
-  url: "",       // ex. https://xxxx.supabase.co
-  anonKey: "",   // clé publishable/anon du projet
+  url: "https://lxpgetumowkvlmiexxqz.supabase.co",
+  anonKey: "sb_publishable_b_xnA2HzoaqSaQ1UTGYUdQ_qg4ub6lf",
   bucket: "event-photos"
 };
