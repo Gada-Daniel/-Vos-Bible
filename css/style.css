@@ -844,3 +844,17 @@ body:not([data-v="home"]) #avb-photo-wall{display:none!important}
 @media(max-width:600px){#intro .edition-lockup{width:min(100%,430px);padding:10px 10px 12px;margin:8px auto 15px}#intro .edition-mark{font-size:52px}#intro .edition-kicker{font-size:8px;letter-spacing:.32em}#intro .edition-line{font-size:12px!important;letter-spacing:.22em!important}#intro .edition-subtitle{font-size:8px!important;letter-spacing:.06em!important}}
 @media(max-height:650px){#intro .edition-lockup{margin:5px auto 9px;padding:7px 12px}#intro .edition-mark{font-size:42px}#intro .poster-frame{width:min(30vw,160px)!important}}
 @media(prefers-reduced-motion:reduce){#intro:after,#intro .poster-frame:before,#intro .enter:before{animation:none!important}}
+
+
+/* Compte à rebours cinématique avant chaque démarrage du chrono */
+#avb-countdown{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at center,#3d1a70ed 0%,#160923f5 72%,#08040efc 100%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,visibility .22s ease}
+#avb-countdown.show{opacity:1;visibility:visible;pointer-events:auto}
+#avb-countdown:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 50%,#f4d58a14 0deg 1deg,transparent 1deg 15deg);mask-image:radial-gradient(circle,#000 0%,transparent 68%);animation:avb-countdown-rays 24s linear infinite}
+.avb-countdown-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:min(90vw,520px);min-height:300px;padding:35px 24px;border:1px solid #f1d58a99;border-radius:30px;background:linear-gradient(145deg,#ffffff18,#ffffff06);box-shadow:0 0 0 7px #ffffff08,0 24px 80px #0009,0 0 55px #d8aa4d30;backdrop-filter:blur(14px);text-align:center;color:#fff}
+.avb-countdown-kicker{color:#f3d996;font-size:12px;font-weight:900;letter-spacing:.28em}
+#avb-countdown-number{display:block;min-width:1.6em;color:#fff0bd;font-family:"Playfair Display",Georgia,serif;font-size:clamp(110px,22vw,190px);font-weight:700;line-height:1;text-shadow:0 4px 0 #9a6b27,0 10px 40px #e4b85c77}
+#avb-countdown-number.pop{animation:avb-count-pop .72s cubic-bezier(.2,.8,.2,1) both}
+.avb-countdown-caption{color:#e8dcf5;font-size:clamp(14px,2vw,20px);font-weight:700;letter-spacing:.04em}
+@keyframes avb-count-pop{0%{opacity:0;transform:scale(1.7);filter:blur(12px)}55%{opacity:1;transform:scale(.92);filter:blur(0)}100%{opacity:1;transform:scale(1)}}
+@keyframes avb-countdown-rays{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#avb-countdown:before{animation:none}#avb-countdown-number.pop{animation:none}}
