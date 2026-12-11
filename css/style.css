@@ -817,3 +817,30 @@ body:not([data-v="home"]) #avb-photo-wall{display:none!important}
  body[data-v="home"] .hub-card{min-height:112px!important}
  body[data-v="home"] .hub-card>span{font-size:27px!important}
 }
+
+/* ===== Ouverture cinéma — À Vos Bible / Deuxième édition ===== */
+#intro{isolation:isolate!important;background:radial-gradient(ellipse at 50% 42%,rgba(119,70,190,.48) 0%,rgba(62,24,112,.3) 34%,transparent 68%),radial-gradient(ellipse at 50% 100%,#32105f 0%,#17082e 54%,#080510 100%)!important}
+#intro:before{content:""!important;position:absolute!important;inset:0!important;z-index:-1!important;background:radial-gradient(ellipse at 50% 48%,transparent 0 22%,rgba(7,3,17,.22) 68%,rgba(4,2,12,.82) 100%),linear-gradient(90deg,rgba(8,3,18,.48),transparent 30%,transparent 70%,rgba(8,3,18,.48))!important;pointer-events:none!important}
+#intro:after{content:""!important;position:absolute!important;inset:0!important;z-index:-1!important;background-image:radial-gradient(2px 2px at 12% 22%,#ffe8a8aa 45%,transparent 70%),radial-gradient(1.5px 1.5px at 82% 18%,#fff4d6aa 45%,transparent 70%),radial-gradient(2px 2px at 74% 73%,#e6c1ff99 45%,transparent 70%),radial-gradient(1px 1px at 23% 81%,#fff2c499 45%,transparent 70%),radial-gradient(1.5px 1.5px at 91% 52%,#fff 45%,transparent 70%),radial-gradient(1px 1px at 7% 61%,#e9caff 45%,transparent 70%);background-size:370px 310px,430px 390px,520px 420px,480px 360px,600px 500px,350px 440px;opacity:.7;animation:avb-star-drift 24s linear infinite;pointer-events:none!important}
+#intro .rays{position:absolute!important;inset:-35%!important;z-index:-1!important;background:repeating-conic-gradient(from 0deg at 50% 47%,rgba(255,222,157,.12) 0deg 1.2deg,transparent 1.2deg 13deg)!important;-webkit-mask-image:radial-gradient(ellipse at center,#000 0%,transparent 69%);mask-image:radial-gradient(ellipse at center,#000 0%,transparent 69%);opacity:.72!important;pointer-events:none!important}
+#intro .ic{position:relative!important;z-index:1!important;gap:0!important}
+#intro .lt{font-family:"Playfair Display",Georgia,serif!important;font-weight:700!important;letter-spacing:.055em!important;text-shadow:0 2px 0 #d9b66d,0 5px 28px #05010e,0 0 42px #d4a84c55!important}
+#intro .edition-lockup{position:relative;display:flex;flex-direction:column;align-items:center;width:min(100%,660px);margin:clamp(7px,1.5vh,16px) auto clamp(16px,2.4vh,26px);padding:13px 22px 15px;border-top:1px solid #e8c879aa;border-bottom:1px solid #e8c87977;background:linear-gradient(90deg,transparent,rgba(236,204,139,.09) 20%,rgba(236,204,139,.13) 50%,rgba(236,204,139,.09) 80%,transparent);box-shadow:0 0 42px #c79a4520}
+#intro .edition-kicker{color:#e9d7ac;font-size:10px;font-weight:800;letter-spacing:.42em;text-transform:uppercase}
+#intro .edition-mark{margin:-3px 0 -7px;font-family:"Playfair Display",Georgia,serif;font-size:clamp(48px,7vw,76px);font-weight:700;line-height:1.05;letter-spacing:.06em;color:#f8e6b2;background:linear-gradient(180deg,#fff8dc 5%,#f2d68c 36%,#b9812d 68%,#fff0c1 92%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #6d461e) drop-shadow(0 8px 22px #e4b85c66);transform-style:preserve-3d}
+#intro .edition-line{margin:8px 0 5px!important;color:#fff4d8!important;font-family:Inter,system-ui,sans-serif!important;font-size:clamp(14px,2.1vw,19px)!important;font-weight:900!important;letter-spacing:.32em!important;text-shadow:0 2px 15px #e5bb6a66!important}
+#intro .edition-subtitle{margin:5px 0 0!important;color:#d9c8ef!important;font:700 clamp(8px,1.1vw,11px)/1.5 Inter,system-ui,sans-serif!important;letter-spacing:.14em!important;text-align:center!important}
+#intro .edition-subtitle i{color:#f2d18a;font-style:normal;padding:0 5px}
+#intro .poster-frame{position:relative!important;padding:9px!important;border:1px solid #e9c879!important;border-radius:20px!important;background:linear-gradient(145deg,#fff3d833,#fff8ed0a 48%,#b78b4422)!important;box-shadow:0 0 0 1px #fff3d21c,0 0 32px #e8bd6c30,0 24px 65px #03010b99!important}
+#intro .poster-frame:before{content:"";position:absolute;inset:-7px;border:1px solid #f4dda344;border-radius:25px;pointer-events:none;animation:avb-frame-glow 3.8s ease-in-out infinite}
+#intro .official-poster{border-radius:12px!important;box-shadow:0 4px 24px #0008!important}
+#intro .tg1{color:#f3eaff!important;text-shadow:0 2px 18px #090315!important}
+#intro .enter{position:relative!important;overflow:hidden!important;background:linear-gradient(115deg,#fff0bd 0%,#e8c36f 32%,#c18a35 68%,#f9e4a6 100%)!important;color:#241039!important;border:1px solid #fff4d1!important;box-shadow:0 2px 0 #fff8df inset,0 5px 0 #85571e,0 15px 40px #d5a44845!important;font-weight:900!important;letter-spacing:.04em!important}
+#intro .enter:before{content:"";position:absolute;top:-60%;left:-35%;width:28%;height:220%;background:linear-gradient(90deg,transparent,#fff9dfcc,transparent);transform:rotate(22deg);animation:avb-button-shine 4s ease-in-out infinite}
+#intro .skip{z-index:5!important;background:#130a22aa!important;border-color:#e8d39b66!important}
+@keyframes avb-star-drift{from{transform:translateY(0)}to{transform:translateY(-28px)}}
+@keyframes avb-frame-glow{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:.9;transform:scale(1.012)}}
+@keyframes avb-button-shine{0%,65%{left:-40%}100%{left:130%}}
+@media(max-width:600px){#intro .edition-lockup{width:min(100%,430px);padding:10px 10px 12px;margin:8px auto 15px}#intro .edition-mark{font-size:52px}#intro .edition-kicker{font-size:8px;letter-spacing:.32em}#intro .edition-line{font-size:12px!important;letter-spacing:.22em!important}#intro .edition-subtitle{font-size:8px!important;letter-spacing:.06em!important}}
+@media(max-height:650px){#intro .edition-lockup{margin:5px auto 9px;padding:7px 12px}#intro .edition-mark{font-size:42px}#intro .poster-frame{width:min(30vw,160px)!important}}
+@media(prefers-reduced-motion:reduce){#intro:after,#intro .poster-frame:before,#intro .enter:before{animation:none!important}}
