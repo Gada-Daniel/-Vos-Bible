@@ -1014,3 +1014,13 @@ body[data-v="home"] #avb-photo-wall *::after{box-sizing:border-box}
 .top .avb-sound-toggle{padding:8px 11px;font-size:12px;}
 @media(max-width:700px){.top{gap:6px;padding:8px 8px;}.top .tb{font-size:11px;padding:7px 9px;}.top .dots{display:none;}.top .avb-sound-toggle{font-size:11px;padding:7px 9px;}}
 @media(max-width:390px){.top{gap:5px;padding:7px 5px;}.top .tb{font-size:10px;padding:6px 7px;}.top .avb-sound-toggle{font-size:10px;padding:6px 7px;}}
+
+/* Accès discret au tableau administrateur depuis l'introduction */
+.intro-admin-bubble{display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 24px);margin:18px auto 0;padding:9px 15px;border:1px solid rgba(255,215,130,.48);border-radius:999px;background:rgba(35,12,76,.72);color:#fff;text-decoration:none;box-shadow:0 6px 24px rgba(0,0,0,.2);backdrop-filter:blur(10px);transition:transform .2s ease,border-color .2s ease,background .2s ease;position:relative;z-index:5}
+.intro-admin-bubble:hover,.intro-admin-bubble:focus-visible{transform:translateY(-2px);border-color:#f5cf72;background:rgba(63,28,112,.94);outline:2px solid rgba(245,207,114,.25);outline-offset:3px}
+.admin-bubble-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(245,207,114,.16);font-size:17px}
+.intro-admin-bubble b,.intro-admin-bubble small{display:block;text-align:left}
+.intro-admin-bubble b{font-size:13px;letter-spacing:.03em;color:#ffe4a0}
+.intro-admin-bubble small{font-size:10px;color:#e3d8f6;margin-top:2px}
+.admin-bubble-arrow{font-size:17px;color:#f5cf72;margin-left:4px}
+@media(max-width:600px){.intro-admin-bubble{margin-top:14px;padding:8px 13px}.admin-bubble-icon{width:30px;height:30px}}
