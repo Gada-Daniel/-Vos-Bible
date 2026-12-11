@@ -339,7 +339,8 @@
           if (!item) return;
           questions = [item, ...questions.filter((q) => String(q.id) !== String(item.id))].slice(0,100);
           renderQuestions();
-          showToast(item);\n          if (window.AVBSound) window.AVBSound.play("notification");
+          showToast(item);
+          if (window.AVBSound) window.AVBSound.play("notification");
         })
         .on("postgres_changes", {event:"UPDATE",schema:"public",table:"event_questions",filter:"event_id=eq.avb-live"}, () => loadQuestions().catch(showReadError))
         .on("postgres_changes", {event:"INSERT",schema:"public",table:"event_photos",filter:"event_id=eq.avb-live"}, () => { if (window.AVBSound) window.AVBSound.play("photo"); loadPhotos().catch(() => {}); })
