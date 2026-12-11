@@ -922,7 +922,5 @@ body:not([data-v="home"]) #avb-live-rail,
 body:not([data-v="home"]) #avb-question-launcher{
   display:none!important;
 }
-body[data-v="home"] #avb-live-rail,
-body[data-v="home"] #avb-question-launcher{
-  display:block;
-}
+body[data-v="home"] #avb-live-rail{display:flex!important;flex-direction:column!important}
+body[data-v="home"] #avb-question-launcher{display:block!important}
