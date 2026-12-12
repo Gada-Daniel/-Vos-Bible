@@ -45,7 +45,7 @@
       <h2>📸🎥 Partage tes photos et vidéos</h2>
       <p>Prends ou sélectionne des photos et des vidéos de la rencontre. Elles seront visibles dans la galerie du site principal après validation par l'équipe organisatrice.</p>
       <label class="upload-label" for="photo-input">Prendre ou choisir des photos et vidéos</label>
-      <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple>
+      <input id="photo-input" type="file" accept="image/*,video/mp4,video/webm" multiple>
       <div id="photo-preview" class="photo-preview"></div>
       <button id="send-photos" type="button">Partager mes médias</button>
       <p id="photo-status" role="status" aria-live="polite"></p>
@@ -67,9 +67,9 @@
       </form>
     </section>
     </div>
-    <small class="notice">Les inscriptions sont transmises à l'équipe organisatrice. Les questions arrivent sur le site principal en direct. Les photos et vidéos sont publiées uniquement après validation.</small>
+    <small class="notice">Les inscriptions sont transmises à l'équipe organisatrice. Les questions arrivent sur le site principal en direct. Les photos et vidéos sont publiées automatiquement dans la galerie.</small>
   </main>
   <script src="../js/supabase-config.js?v=20261211-6"></script>
-  <script src="mobile.js?v=20261211-12"></script>
+  <script src="mobile.js?v=20261212-13"></script>
 </body>
 </html>
