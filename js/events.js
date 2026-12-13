@@ -187,6 +187,64 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 11000);
   }
+  // Bulles plein écran : médias et commentaires apparaissent au-dessus de toutes les pages et de tous les jeux.
+  let liveBubbleQueue = [];
+  let liveBubbleBusy = false;
+  let liveBubbleTimer = null;
+  function ensureLiveBubble() {
+    if ($("#avb-live-bubble-stage")) return;
+    const stage = document.createElement("div");
+    stage.id = "avb-live-bubble-stage";
+    stage.setAttribute("aria-live", "polite");
+    stage.setAttribute("aria-label", "Publications en direct");
+    stage.innerHTML = '<div class="avb-live-bubble-backdrop"></div><section class="avb-live-bubble-card" role="dialog" aria-modal="true"><button type="button" class="avb-live-bubble-close" aria-label="Fermer">×</button><div class="avb-live-bubble-content"></div><div class="avb-live-bubble-progress"><span></span></div></section>';
+    document.body.append(stage);
+    stage.querySelector(".avb-live-bubble-close").addEventListener("click", closeLiveBubble);
+    stage.querySelector(".avb-live-bubble-backdrop").addEventListener("click", closeLiveBubble);
+  }
+  function closeLiveBubble() {
+    const stage = $("#avb-live-bubble-stage");
+    if (liveBubbleTimer) clearTimeout(liveBubbleTimer);
+    liveBubbleTimer = null;
+    if (stage) stage.classList.remove("is-visible");
+    liveBubbleBusy = false;
+    setTimeout(showNextLiveBubble, 180);
+  }
+  function queueLiveBubble(item) {
+    liveBubbleQueue.push(item);
+    if (liveBubbleQueue.length > 30) liveBubbleQueue.shift();
+    showNextLiveBubble();
+  }
+  function showNextLiveBubble() {
+    if (liveBubbleBusy || !liveBubbleQueue.length) return;
+    const item = liveBubbleQueue.shift();
+    const stage = $("#avb-live-bubble-stage");
+    if (!stage) return;
+    const content = stage.querySelector(".avb-live-bubble-content");
+    const name = esc(item.name || "Participant");
+    if (item.type === "comment") {
+      content.innerHTML = '<div class="avb-live-bubble-kicker">💬 NOUVEAU COMMENTAIRE</div><div class="avb-live-bubble-avatar">💬</div><b class="avb-live-bubble-name">' + name + '</b><p class="avb-live-bubble-message">' + esc(item.text || "") + '</p><small>À Vos Bible · En direct</small>';
+    } else {
+      const bucket = config.bucket || "event-photos";
+      const mediaUrl = supabase.storage.from(bucket).getPublicUrl(item.storage_path).data.publicUrl;
+      const title = esc(item.original_name || (item.media_type === "video" ? "Vidéo partagée" : "Photo partagée"));
+      const media = item.media_type === "video"
+        ? '<video class="avb-live-bubble-media" controls autoplay muted playsinline><source src="' + esc(mediaUrl) + '" type="' + esc(item.content_type || "video/mp4") + '"></video>'
+        : '<img class="avb-live-bubble-media" src="' + esc(mediaUrl) + '" alt="Photo envoyée par un participant">';
+      content.innerHTML = '<div class="avb-live-bubble-kicker">✨ NOUVEAU SOUVENIR PARTAGÉ</div>' + media + '<b class="avb-live-bubble-name">' + title + '</b><small>À Vos Bible · En direct</small>';
+    }
+    liveBubbleBusy = true;
+    stage.classList.add("is-visible");
+    if (window.AVBSound) window.AVBSound.play(item.type === "comment" ? "notification" : "photo");
+    const video = content.querySelector("video");
+    if (video) {
+      video.addEventListener("ended", closeLiveBubble, {once:true});
+      liveBubbleTimer = setTimeout(closeLiveBubble, 30000);
+    } else {
+      liveBubbleTimer = setTimeout(closeLiveBubble, item.type === "comment" ? 8500 : 11000);
+    }
+  }
+
   function showReadError(error) {
     const status = $("#avb-question-live-status");
     if (status) status.textContent = "Impossible de charger les questions : " + (error.message || "erreur inconnue");
@@ -367,7 +425,8 @@
           if (window.AVBSound) window.AVBSound.play("notification");
         })
         .on("postgres_changes", {event:"UPDATE",schema:"public",table:"event_questions",filter:"event_id=eq.avb-live"}, () => loadQuestions().catch(showReadError))
-        .on("postgres_changes", {event:"INSERT",schema:"public",table:"event_photos",filter:"event_id=eq.avb-live"}, () => { if (window.AVBSound) window.AVBSound.play("photo"); loadPhotos().catch(() => {}); })
+        .on("postgres_changes", {event:"INSERT",schema:"public",table:"event_photos",filter:"event_id=eq.avb-live"}, (payload) => { if (payload.new && payload.new.approved === true) queueLiveBubble({type:"media",...payload.new}); loadPhotos().catch(() => {}); })
+        .on("postgres_changes", {event:"INSERT",schema:"public",table:"event_comments",filter:"event_id=eq.avb-live"}, (payload) => { if (payload.new && payload.new.approved === true) queueLiveBubble({type:"comment",name:payload.new.first_name,text:payload.new.comment}); })
         .subscribe((status) => {
           const el = $("#avb-question-live-status");
           if (el && status === "SUBSCRIBED") el.textContent = "Connecté en direct · prêt à recevoir les questions.";
@@ -380,6 +439,7 @@
   }
 
   ensureQuestionUI();
+  ensureLiveBubble();
   ensurePhotoPanel();
   syncHomeQr();
   const gameObserver = new MutationObserver(() => {
