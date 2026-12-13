@@ -1024,3 +1024,24 @@ body[data-v="home"] #avb-photo-wall *::after{box-sizing:border-box}
 .intro-admin-bubble small{font-size:10px;color:#e3d8f6;margin-top:2px}
 .admin-bubble-arrow{font-size:17px;color:#f5cf72;margin-left:4px}
 @media(max-width:600px){.intro-admin-bubble{margin-top:14px;padding:8px 13px}.admin-bubble-icon{width:30px;height:30px}}
+
+
+/* Bulles immersives en direct : restent visibles sur l'accueil, les menus et tous les jeux. */
+#avb-live-bubble-stage{position:fixed;inset:0;z-index:1000000;display:grid;place-items:center;padding:clamp(12px,3vw,34px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility .28s ease}
+#avb-live-bubble-stage.is-visible{opacity:1;visibility:visible;pointer-events:auto}
+.avb-live-bubble-backdrop{position:absolute;inset:0;background:rgba(12,5,28,.82);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px)}
+.avb-live-bubble-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:min(100%,1080px);max-height:92dvh;overflow:hidden;padding:clamp(16px,3vw,30px);border:2px solid rgba(236,202,119,.9);border-radius:clamp(22px,4vw,38px);background:radial-gradient(circle at 50% 0,rgba(115,70,173,.35),transparent 55%),linear-gradient(145deg,#21103d,#10091f);box-shadow:0 24px 100px rgba(0,0,0,.58),0 0 42px rgba(226,188,100,.18);transform:translateY(24px) scale(.96);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#avb-live-bubble-stage.is-visible .avb-live-bubble-card{transform:translateY(0) scale(1)}
+.avb-live-bubble-close{position:absolute;top:10px;right:12px;z-index:3;width:42px;height:42px;border:1px solid #e6ca8b;border-radius:50%;background:#160b29;color:#fff;font-size:28px;line-height:1;cursor:pointer}
+.avb-live-bubble-content{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;min-height:180px;max-height:calc(92dvh - 90px);overflow:auto;text-align:center;color:#fff}
+.avb-live-bubble-kicker{color:#f2d48f;font-size:clamp(10px,1.4vw,13px);font-weight:900;letter-spacing:.17em;text-align:center;padding:0 42px}
+.avb-live-bubble-media{display:block;width:auto;height:auto;max-width:100%;max-height:min(67dvh,720px);object-fit:contain;border-radius:20px;background:#07050d;box-shadow:0 12px 40px #0008}
+.avb-live-bubble-name{max-width:100%;overflow-wrap:anywhere;color:#ffe7ad;font-size:clamp(14px,2vw,20px);text-align:center}
+.avb-live-bubble-content small{color:#d8cce9;font-size:11px;letter-spacing:.08em}
+.avb-live-bubble-avatar{display:grid;place-items:center;width:78px;height:78px;border:1px solid #e7c77f;border-radius:50%;background:linear-gradient(145deg,#6a3d91,#32105d);font-size:38px;box-shadow:0 0 32px #d5ad5b55}
+.avb-live-bubble-message{max-width:850px;margin:0 auto;padding:clamp(18px,4vw,38px);border:1px solid rgba(235,204,132,.5);border-radius:28px;background:rgba(255,255,255,.08);color:#fff;font-size:clamp(22px,4vw,42px);font-weight:750;line-height:1.35;overflow-wrap:anywhere;box-shadow:inset 0 1px 0 #ffffff20}
+.avb-live-bubble-progress{width:min(280px,70%);height:3px;overflow:hidden;border-radius:9px;background:#ffffff25}
+.avb-live-bubble-progress span{display:block;width:100%;height:100%;background:#f0cf83;transform-origin:left;animation:avb-bubble-countdown 11s linear forwards}
+@keyframes avb-bubble-countdown{to{transform:scaleX(0)}}
+@media(max-width:600px){.avb-live-bubble-card{width:100%;max-height:94dvh;padding:14px;border-radius:24px}.avb-live-bubble-content{max-height:calc(94dvh - 70px)}.avb-live-bubble-media{max-height:64dvh;border-radius:14px}.avb-live-bubble-message{font-size:clamp(20px,6vw,30px);padding:20px 16px}.avb-live-bubble-close{top:7px;right:7px;width:36px;height:36px}}
+@media(prefers-reduced-motion:reduce){#avb-live-bubble-stage,.avb-live-bubble-card{transition:none!important}.avb-live-bubble-progress span{animation:none!important}}
