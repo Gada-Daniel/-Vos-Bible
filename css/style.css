@@ -601,7 +601,9 @@ body[data-v="jeux"] #view,body[data-v="concept"] #view{width:100%}
 @media(prefers-reduced-motion:reduce){#intro .official-poster{animation:none}}
 
 /* Contrôle des effets sonores */
-.top .avb-sound-toggle{position:static;z-index:auto;flex:0 0 auto;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;background:rgba(35,13,72,.72);color:#fff;font:700 13px Inter,system-ui,sans-serif;box-shadow:none;backdrop-filter:blur(10px);cursor:pointer;white-space:nowrap;transition:transform .2s,background .2s}\n.top .avb-sound-toggle:hover{transform:translateY(-1px);background:rgba(91,33,182,.96)}\n@media(max-width:700px){.top .avb-sound-toggle{font-size:12px;padding:8px 12px}}
+.top .avb-sound-toggle{position:static;z-index:auto;flex:0 0 auto;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;background:rgba(35,13,72,.72);color:#fff;font:700 13px Inter,system-ui,sans-serif;box-shadow:none;backdrop-filter:blur(10px);cursor:pointer;white-space:nowrap;transition:transform .2s,background .2s}
+.top .avb-sound-toggle:hover{transform:translateY(-1px);background:rgba(91,33,182,.96)}
+@media(max-width:700px){.top .avb-sound-toggle{font-size:12px;padding:8px 12px}}
 
 
 /* ===== Page de garde — correction responsive et stabilité ===== */
