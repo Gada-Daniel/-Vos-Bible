@@ -1045,3 +1045,6 @@ body[data-v="home"] #avb-photo-wall *::after{box-sizing:border-box}
 @keyframes avb-bubble-countdown{to{transform:scaleX(0)}}
 @media(max-width:600px){.avb-live-bubble-card{width:100%;max-height:94dvh;padding:14px;border-radius:24px}.avb-live-bubble-content{max-height:calc(94dvh - 70px)}.avb-live-bubble-media{max-height:64dvh;border-radius:14px}.avb-live-bubble-message{font-size:clamp(20px,6vw,30px);padding:20px 16px}.avb-live-bubble-close{top:7px;right:7px;width:36px;height:36px}}
 @media(prefers-reduced-motion:reduce){#avb-live-bubble-stage,.avb-live-bubble-card{transition:none!important}.avb-live-bubble-progress span{animation:none!important}}
+
+/* Catégories des jeux */
+.game-category{margin:34px 0 48px}.category-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid rgba(220,190,120,.35)}.category-heading h2,.game-category>h3{margin:0;color:#f5dfaa;font-family:Cinzel,serif;font-size:clamp(19px,3vw,27px)}.category-heading span{color:#d8c8ed;font-size:13px}.game-category .cards,.game-category .grid{margin-top:16px}
