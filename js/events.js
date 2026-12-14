@@ -99,7 +99,7 @@
     drawer.setAttribute("aria-hidden", "true");
     drawer.innerHTML =
       '<div class="avb-drawer-backdrop" data-close-questions></div>' +
-      '<section class="avb-drawer-card" role="dialog" aria-modal="true" aria-labelledby="avb-drawer-title">' +
+      '<section class="avb-drawer-card" role="status" aria-live="polite" aria-labelledby="avb-drawer-title">' +
         '<header class="avb-drawer-head"><div><span class="eyebrow">ESPACE ORGANISATEUR</span><h2 id="avb-drawer-title">💬 Questions des participants</h2><p>Les nouvelles questions arrivent ici, même pendant un jeu.</p></div>' +
         '<button type="button" class="avb-drawer-close" data-close-questions aria-label="Fermer">×</button></header>' +
         '<div class="avb-drawer-tools"><span id="avb-question-live-status" role="status">Connexion…</span><button type="button" class="btn ghost" id="avb-refresh-questions">↻ Actualiser</button></div>' +
