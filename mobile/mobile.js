@@ -25,7 +25,7 @@
   },1000);
  }
 
- // Inscription publique : aucune connexion ni mot de passe n'est demandé au participant.
+ // Inscription publique : création sécurisée côté serveur puis ouverture immédiate de l'espace.
  const registrationForm=$("#registration-form");
  registrationForm.addEventListener("submit",async e=>{
   e.preventDefault();
@@ -41,22 +41,24 @@
   }
   const button=$("#register-participant");button.disabled=true;
   try{
-   const client=await getClient();
-   const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
-   const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(token));
-   const tokenHash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
-   const result=await client.from("participants").insert({event_id:EVENT_ID,first_name,last_name,age,church,access_token_hash:tokenHash});
-   if(result.error)throw result.error;
-   localStorage.setItem(REG_KEY,token);if(window.avbInitMobileGame)window.avbInitMobileGame();registrationForm.reset();
-   status("#registration-status","Inscription enregistrée ! Bienvenue dans ton espace participant.",false);
-   unlock();await refreshParticipantPortal();if(portalTimer)clearInterval(portalTimer);portalTimer=setInterval(refreshParticipantPortal,6000);refreshQuizLive();subscribeQuizRealtime();startQuizClock();if(quizTimer)clearInterval(quizTimer);quizTimer=setInterval(refreshQuizLive,2500);
+   const response=await fetch(config.url+"/functions/v1/avb-games",{method:"POST",headers:{apikey:config.anonKey,"Content-Type":"application/json"},body:JSON.stringify({action:"participant-register",first_name,last_name,age,church})});
+   const result=await response.json();
+   if(!response.ok||result.error||!result.ok||!result.token)throw Error(result.error||"Le serveur n'a pas confirmé ton inscription.");
+   try{localStorage.setItem(REG_KEY,result.token);}catch(storageError){sessionStorage.setItem(REG_KEY,result.token);}
+   registrationForm.reset();
+   unlock();
+   status("#registration-status","Inscription enregistrée ! Ton espace participant est ouvert.",false);
+   if(window.avbInitMobileGame)window.avbInitMobileGame();
+   await refreshParticipantPortal();
+   if(portalTimer)clearInterval(portalTimer);portalTimer=setInterval(refreshParticipantPortal,6000);
+   refreshQuizLive();subscribeQuizRealtime();startQuizClock();
+   if(quizTimer)clearInterval(quizTimer);quizTimer=setInterval(refreshQuizLive,2500);
   }catch(error){
    status("#registration-status","Inscription impossible : "+(error.message||"vérifie ta connexion puis réessaie."),true);
   }finally{button.disabled=false;}
  });
 
 
- 
  const qEsc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  async function refreshQuizLive(){
   const token=localStorage.getItem(REG_KEY),card=$("#quiz-live-card");if(!token||!card)return;
@@ -100,5 +102,4 @@
  loadApprovedComments();getClient().then(c=>c.channel("avb-mobile-comments").on("postgres_changes",{event:"*",schema:"public",table:"event_comments",filter:"event_id=eq."+EVENT_ID},loadApprovedComments).subscribe()).catch(()=>{});
 
  $("#question-form").addEventListener("submit",async e=>{e.preventDefault();const question=$("#question").value.trim(),first_name=$("#first-name").value.trim()||"Anonyme";if(!question){status("#status","Écris ta question avant de l’envoyer.",true);return;}const b=e.currentTarget.querySelector('button[type="submit"]');b.disabled=true;try{const c=await getClient(),r=await c.from("event_questions").insert({event_id:EVENT_ID,first_name,question});if(r.error)throw r.error;$("#question").value="";status("#status","Question envoyée ! Elle apparaît sur le site principal.",false);}catch(err){status("#status","Envoi impossible : "+(err.message||"vérifie Supabase."),true);}finally{b.disabled=false;}});
- window.avbInitMobileGame=participantInit;
 })();
