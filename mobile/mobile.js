@@ -100,4 +100,5 @@
  loadApprovedComments();getClient().then(c=>c.channel("avb-mobile-comments").on("postgres_changes",{event:"*",schema:"public",table:"event_comments",filter:"event_id=eq."+EVENT_ID},loadApprovedComments).subscribe()).catch(()=>{});
 
  $("#question-form").addEventListener("submit",async e=>{e.preventDefault();const question=$("#question").value.trim(),first_name=$("#first-name").value.trim()||"Anonyme";if(!question){status("#status","Écris ta question avant de l’envoyer.",true);return;}const b=e.currentTarget.querySelector('button[type="submit"]');b.disabled=true;try{const c=await getClient(),r=await c.from("event_questions").insert({event_id:EVENT_ID,first_name,question});if(r.error)throw r.error;$("#question").value="";status("#status","Question envoyée ! Elle apparaît sur le site principal.",false);}catch(err){status("#status","Envoi impossible : "+(err.message||"vérifie Supabase."),true);}finally{b.disabled=false;}});
+ window.avbInitMobileGame=participantInit;
 })();
