@@ -33,7 +33,7 @@
   const last_name=$("#participant-last-name").value.trim();
   const age=Number($("#participant-age").value);
   const church=$("#participant-church").value.trim();
-  if(!first_name||!last_name||!church||!Number.isInteger(age)||age<1||age>120){
+  if(!first_name||!last_name||!Number.isInteger(age)||age<1||age>120){
    status("#registration-status","Vérifie les informations saisies avant de valider.",true);return;
   }
   if(!$("#participant-consent").checked){
