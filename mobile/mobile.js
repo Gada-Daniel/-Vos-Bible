@@ -3,7 +3,7 @@
  let selectedFiles=[],clientPromise=null,portalTimer=null,quizTimer=null,quizChannel=null,quizQuestionShown=null,quizSubmitting=false,quizRemaining=0,quizMode="active",quizClockTimer=null;const REG_KEY='avb_participant_token_'+EVENT_ID;const MAX_VIDEO=100*1024*1024,IMAGE_TYPES=["image/jpeg","image/png","image/webp","image/heic","image/heif","image/avif"],VIDEO_TYPES=["video/mp4","video/webm"];
  $("#event-title").textContent=eventName;document.title=eventName+" – À Vos Bible";const features=$("#participant-features"),registrationCard=document.querySelector(".registration-card"),profile=$("#participant-profile");function unlock(){registrationCard.hidden=true;features.hidden=false;profile.hidden=false;const pill=profile.querySelector(".live-pill");if(pill)pill.textContent="● CONNECTÉ · EN DIRECT";}
  async function refreshParticipantPortal(){const token=localStorage.getItem(REG_KEY);if(!token)return;try{const c=await getClient(),r=await c.rpc("avb_get_participant_portal",{p_token:token});if(r.error||!r.data){localStorage.removeItem(REG_KEY);if(portalTimer)clearInterval(portalTimer);registrationCard.hidden=false;features.hidden=true;profile.hidden=true;return;}const p=r.data;$("#profile-first-name").textContent=p.first_name||"";$("#profile-church").textContent=p.church||"Église non renseignée";$("#profile-team").textContent=p.team_name||"En attente d'attribution";$("#profile-individual-points").textContent=Number(p.individual_points||0).toLocaleString("fr-FR");$("#profile-team-points").textContent=Number(p.team_points||0).toLocaleString("fr-FR");}catch(_){}}
- if(localStorage.getItem(REG_KEY)){unlock();refreshParticipantPortal();portalTimer=setInterval(refreshParticipantPortal,15000);refreshQuizLive();subscribeQuizRealtime();quizTimer=setInterval(refreshQuizLive,12000);startQuizClock();}
+ if(localStorage.getItem(REG_KEY)){unlock();refreshParticipantPortal();portalTimer=setInterval(refreshParticipantPortal,6000);refreshQuizLive();subscribeQuizRealtime();quizTimer=setInterval(refreshQuizLive,5000);startQuizClock();}
  function status(s,m,e){const x=$(s);if(!x)return;x.textContent=m;x.classList.toggle("status-error",!!e);x.classList.toggle("status-success",!e&&!!m);}
  async function getClient(){if(!config.url||!config.anonKey)throw Error("La connexion Supabase n’est pas configurée.");if(!clientPromise)clientPromise=import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm").then(m=>m.createClient(config.url,config.anonKey));return clientPromise;}
  async function subscribeQuizRealtime(){
@@ -49,7 +49,7 @@
    if(result.error)throw result.error;
    localStorage.setItem(REG_KEY,token);registrationForm.reset();
    status("#registration-status","Inscription enregistrée ! Bienvenue dans ton espace participant.",false);
-   unlock();await refreshParticipantPortal();if(portalTimer)clearInterval(portalTimer);portalTimer=setInterval(refreshParticipantPortal,15000);refreshQuizLive();subscribeQuizRealtime();startQuizClock();if(quizTimer)clearInterval(quizTimer);quizTimer=setInterval(refreshQuizLive,12000);
+   unlock();await refreshParticipantPortal();if(portalTimer)clearInterval(portalTimer);portalTimer=setInterval(refreshParticipantPortal,6000);refreshQuizLive();subscribeQuizRealtime();startQuizClock();if(quizTimer)clearInterval(quizTimer);quizTimer=setInterval(refreshQuizLive,12000);
   }catch(error){
    status("#registration-status","Inscription impossible : "+(error.message||"vérifie ta connexion puis réessaie."),true);
   }finally{button.disabled=false;}
@@ -65,7 +65,7 @@
    if(r.error)throw r.error;const d=r.data||{};
    if(!d.available){card.hidden=true;quizQuestionShown=null;return;}
    card.hidden=false;const q=d.question;if(!q)return;
-   quizRemaining=Math.max(0,Number(d.remaining_seconds||0));quizMode=d.status;
+   quizRemaining=Math.max(0,Number(d.remaining_seconds||0));quizMode=d.status==="active"&&!d.revealed?"active":d.status;
    const changed=quizQuestionShown!==q.id;if(changed){quizQuestionShown=q.id;quizSubmitting=false;}
    const intro=$("#quiz-mobile-intro"),content=$("#quiz-mobile-content");
    const board=(d.leaderboard||[]).slice(0,5).map((p,i)=>'<div class="quiz-mobile-rank"><b>'+(i+1)+'. '+qEsc(p.name)+'</b><strong>'+Number(p.points).toLocaleString("fr-FR")+' pts</strong></div>').join("");
