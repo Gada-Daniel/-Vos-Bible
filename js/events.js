@@ -14,7 +14,9 @@
   let organizerAuthorized = false;
 
   const mobileUrl = () => {
-    const url = new URL("/-Vos-Bible/mobile/", location.origin);
+    // Chemin relatif à la racine du site : fonctionne aussi sur GitHub Pages
+    // lorsque le dépôt est publié sous /a-vos-bible/ ou un autre sous-chemin.
+    const url = new URL("mobile/", document.baseURI || location.href);
     url.searchParams.set("event", EVENT_ID);
     url.searchParams.set("name", "À Vos Bible");
     return url.href;
