@@ -40,5 +40,28 @@ async function quizCommand(command){try{await quizCall("admin-session",{command}
 $("#quiz-start").onclick=()=>quizCommand("start");$("#quiz-pause").onclick=()=>quizCommand("pause");$("#quiz-resume").onclick=()=>quizCommand("resume");$("#quiz-next").onclick=()=>quizCommand("next");$("#quiz-end").onclick=()=>{if(confirm("Terminer cette partie QUIZ LIVE ?"))quizCommand("end")};
 document.querySelector('[data-tab="quiz"]')?.addEventListener("click",()=>{loadQuizAdmin();if(!quizRefreshTimer)quizRefreshTimer=setInterval(()=>{if(!$("#tab-quiz").hidden)loadQuizAdmin()},5000)});
 
+
+let sceneCards=[],sceneAssignments=[];
+async function loadSceneAdmin(){
+ const [cr,ar,tr]=await Promise.all([db.from("avb_scene_cards").select("*").eq("event_id",EVENT).order("sort_order"),db.from("avb_scene_assignments").select("*,teams(name),avb_scene_cards(title)").eq("event_id",EVENT),db.from("teams").select("id,name").eq("event_id",EVENT).order("name")]);
+ if(cr.error||ar.error||tr.error){$("#scene-status").textContent=(cr.error||ar.error||tr.error).message;return}
+ sceneCards=cr.data;sceneAssignments=ar.data;const teamsList=tr.data;
+ $("#scene-count").textContent=sceneCards.length+" scènes disponibles";
+ $("#scene-team").innerHTML=teamsList.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join("");
+ $("#scene-card-select").innerHTML='<option value="">Choisir une scène…</option>'+sceneCards.filter(x=>x.active).map(x=>'<option value="'+x.id+'">'+esc(x.title)+' · '+esc(x.bible_reference)+'</option>').join("");
+ $("#scene-library").innerHTML=sceneCards.map(x=>'<article class="scene-admin-card"><div><b>'+esc(x.title)+'</b><small>'+esc(x.bible_reference)+'</small><p>'+esc(x.description)+'</p></div><div class="actions"><button class="ghost" data-scene-edit="'+x.id+'">Modifier</button><button class="ghost danger" data-scene-delete="'+x.id+'">Supprimer</button></div></article>').join("");
+ $("#scene-library").querySelectorAll("[data-scene-edit]").forEach(b=>b.onclick=()=>editScene(b.dataset.sceneEdit));
+ $("#scene-library").querySelectorAll("[data-scene-delete]").forEach(b=>b.onclick=()=>deleteScene(b.dataset.sceneDelete));
+ $("#scene-assignments").innerHTML=sceneAssignments.map(a=>'<article class="scene-admin-card"><div><b>'+esc(a.teams?.name||"Équipe")+'</b><small>'+esc(a.custom_title||a.avb_scene_cards?.title||"Scène personnalisée")+'</small><p>'+esc(a.status==="sent"?"Carte envoyée":"En attente")+'</p></div><button class="ghost danger" data-scene-clear="'+a.id+'">Retirer</button></article>').join("")||"Aucune scène envoyée.";
+ $("#scene-assignments").querySelectorAll("[data-scene-clear]").forEach(b=>b.onclick=()=>clearScene(b.dataset.sceneClear));
+}
+function resetSceneForm(){ $("#scene-id").value="";$("#scene-title").value="";$("#scene-description").value="";$("#scene-reference").value="";$("#scene-form-title").textContent="Créer une scène";$("#scene-save").textContent="Enregistrer la scène"; }
+function editScene(id){const x=sceneCards.find(s=>s.id===id);if(!x)return;$("#scene-id").value=x.id;$("#scene-title").value=x.title;$("#scene-description").value=x.description;$("#scene-reference").value=x.bible_reference||"";$("#scene-form-title").textContent="Modifier la scène";$("#scene-save").textContent="Enregistrer les modifications";$("#scene-form-title").scrollIntoView({behavior:"smooth",block:"center"});}
+$("#scene-form").addEventListener("submit",async e=>{e.preventDefault();const id=$("#scene-id").value;const row={event_id:EVENT,title:$("#scene-title").value.trim(),description:$("#scene-description").value.trim(),bible_reference:$("#scene-reference").value.trim(),created_by:user.id,updated_at:new Date().toISOString()};try{const r=id?await db.from("avb_scene_cards").update(row).eq("id",id).eq("event_id",EVENT):await db.from("avb_scene_cards").insert(row);if(r.error)throw r.error;$("#scene-status").textContent="Scène enregistrée.";resetSceneForm();await loadSceneAdmin()}catch(err){$("#scene-status").textContent="Enregistrement impossible : "+err.message}});
+$("#scene-reset").onclick=resetSceneForm;
+async function deleteScene(id){if(!confirm("Supprimer cette scène de la bibliothèque ?"))return;const r=await db.from("avb_scene_cards").delete().eq("id",id).eq("event_id",EVENT);if(r.error){alert(r.error.message);return}await loadSceneAdmin()}
+$("#scene-send").onclick=async()=>{const teamId=$("#scene-team").value,cardId=$("#scene-card-select").value;if(!teamId||!cardId){$("#scene-status").textContent="Choisis une équipe et une scène.";return}try{const r=await db.from("avb_scene_assignments").upsert({event_id:EVENT,team_id:teamId,scene_card_id:cardId,custom_title:null,custom_description:null,round_number:Number($("#scene-round").value)||1,status:"sent",assigned_by:user.id,assigned_at:new Date().toISOString()},{onConflict:"event_id,team_id"});if(r.error)throw r.error;$("#scene-status").textContent="Scène envoyée à l’équipe.";await loadSceneAdmin()}catch(err){$("#scene-status").textContent="Envoi impossible : "+err.message}};
+async function clearScene(id){if(!confirm("Retirer cette scène de l’espace mobile de l’équipe ?"))return;const r=await db.from("avb_scene_assignments").update({status:"cleared"}).eq("id",id).eq("event_id",EVENT);if(r.error){alert(r.error.message);return}await loadSceneAdmin()}
+document.querySelector('[data-tab="scenes"]')?.addEventListener("click",loadSceneAdmin);
 client().then(c=>{c.auth.onAuthStateChange((_event,session)=>{if(session)checkSession().catch(()=>showLogin());else showLogin()});checkSession().catch(()=>showLogin())}).catch(()=>showLogin());
 })();
