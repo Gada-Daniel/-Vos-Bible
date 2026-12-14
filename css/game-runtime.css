@@ -2,3 +2,5 @@
 .avb-game-submission{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:12px;border-bottom:1px solid #dfd5e9}.avb-game-submission p{grid-column:1/-1;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.avb-game-submission button{padding:8px 12px;border:1px solid #c8a75d;border-radius:10px;background:#fff;color:#32106f;font-weight:800;cursor:pointer}
 .avb-brand-mark{display:inline-flex;align-items:center;gap:8px;color:#ffe7a4;text-decoration:none;font-weight:900;white-space:nowrap;margin-right:auto}.avb-brand-mark img{width:34px;height:34px;object-fit:contain;border-radius:10px}.avb-brand-mark span{font:800 12px Inter,system-ui,sans-serif;letter-spacing:.08em}
 @media(max-width:700px){.avb-brand-mark{margin:0 auto 2px}.avb-brand-mark span{font-size:10px}}
+
+.avb-game-guide{margin:16px 0;padding:16px 18px;border:1px solid #d5bd79;border-radius:16px;background:linear-gradient(135deg,#2c1452,#45246b);color:#fff;line-height:1.55}.avb-game-guide:before{content:"GUIDE ANIMATEUR";display:block;margin-bottom:7px;color:#f5d98d;font-size:10px;font-weight:900;letter-spacing:.16em}
