@@ -38,7 +38,7 @@ $("#quiz-question-form").addEventListener("submit",async e=>{e.preventDefault();
 $("#quiz-reset-form").onclick=resetQuizForm;document.querySelectorAll("[data-quiz-time]").forEach(b=>b.onclick=()=>{$("#quiz-time").value=b.dataset.quizTime});
 async function quizCommand(command){try{await quizCall("admin-session",{command});await loadQuizAdmin()}catch(e){alert("Action QUIZ LIVE impossible : "+(e.message||e))}}
 $("#quiz-start").onclick=()=>quizCommand("start");$("#quiz-pause").onclick=()=>quizCommand("pause");$("#quiz-resume").onclick=()=>quizCommand("resume");$("#quiz-next").onclick=()=>quizCommand("next");$("#quiz-end").onclick=()=>{if(confirm("Terminer cette partie QUIZ LIVE ?"))quizCommand("end")};
-document.querySelector('[data-tab="quiz"]')?.addEventListener("click",()=>{loadQuizAdmin();if(!quizRefreshTimer)quizRefreshTimer=setInterval(()=>{if(!$("#tab-quiz").hidden)loadQuizAdmin()},12000)});
+document.querySelector('[data-tab="quiz"]')?.addEventListener("click",()=>{loadQuizAdmin();if(!quizRefreshTimer)quizRefreshTimer=setInterval(()=>{if(!$("#tab-quiz").hidden)loadQuizAdmin()},5000)});
 
 client().then(c=>{c.auth.onAuthStateChange((_event,session)=>{if(session)checkSession().catch(()=>showLogin());else showLogin()});checkSession().catch(()=>showLogin())}).catch(()=>showLogin());
 })();
