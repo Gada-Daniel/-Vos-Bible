@@ -3,7 +3,7 @@
  let selectedFiles=[],clientPromise=null,portalTimer=null;const REG_KEY='avb_participant_token_'+EVENT_ID;const MAX_VIDEO=100*1024*1024,IMAGE_TYPES=["image/jpeg","image/png","image/webp","image/heic","image/heif","image/avif"],VIDEO_TYPES=["video/mp4","video/webm"];
  $("#event-title").textContent=eventName;document.title=eventName+" – À Vos Bible";const features=$("#participant-features"),registrationCard=document.querySelector(".registration-card"),profile=$("#participant-profile");function unlock(){registrationCard.hidden=true;features.hidden=false;profile.hidden=false;}
  async function refreshParticipantPortal(){const token=localStorage.getItem(REG_KEY);if(!token)return;try{const c=await getClient(),r=await c.rpc("avb_get_participant_portal",{p_token:token});if(r.error||!r.data){localStorage.removeItem(REG_KEY);if(portalTimer)clearInterval(portalTimer);registrationCard.hidden=false;features.hidden=true;profile.hidden=true;return;}const p=r.data;$("#profile-first-name").textContent=p.first_name||"";$("#profile-church").textContent=p.church||"Église non renseignée";$("#profile-team").textContent=p.team_name||"En attente d'attribution";$("#profile-individual-points").textContent=Number(p.individual_points||0).toLocaleString("fr-FR");$("#profile-team-points").textContent=Number(p.team_points||0).toLocaleString("fr-FR");}catch(_){}}
- if(localStorage.getItem(REG_KEY)){unlock();refreshParticipantPortal();portalTimer=setInterval(refreshParticipantPortal,6000);}
+ if(localStorage.getItem(REG_KEY)){unlock();refreshParticipantPortal();portalTimer=setInterval(refreshParticipantPortal,6000);refreshQuizLive();quizTimer=setInterval(refreshQuizLive,1200);}
  function status(s,m,e){const x=$(s);if(!x)return;x.textContent=m;x.classList.toggle("status-error",!!e);x.classList.toggle("status-success",!e&&!!m);}
  async function getClient(){if(!config.url||!config.anonKey)throw Error("La connexion Supabase n’est pas configurée.");if(!clientPromise)clientPromise=import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm").then(m=>m.createClient(config.url,config.anonKey));return clientPromise;}
 
@@ -31,13 +31,44 @@
    if(result.error)throw result.error;
    localStorage.setItem(REG_KEY,token);registrationForm.reset();
    status("#registration-status","Inscription enregistrée ! Bienvenue dans ton espace participant.",false);
-   unlock();await refreshParticipantPortal();if(portalTimer)clearInterval(portalTimer);portalTimer=setInterval(refreshParticipantPortal,6000);
+   unlock();await refreshParticipantPortal();if(portalTimer)clearInterval(portalTimer);portalTimer=setInterval(refreshParticipantPortal,6000);refreshQuizLive();if(quizTimer)clearInterval(quizTimer);quizTimer=setInterval(refreshQuizLive,1200);
   }catch(error){
    status("#registration-status","Inscription impossible : "+(error.message||"vérifie ta connexion puis réessaie."),true);
   }finally{button.disabled=false;}
  });
 
- const kind=f=>f.type.startsWith("image/")?"image":f.type.startsWith("video/")?"video":"";
+
+ let quizTimer=null,quizQuestionShown=null,quizSubmitting=false;
+ const qEsc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ async function refreshQuizLive(){
+  const token=localStorage.getItem(REG_KEY),card=$("#quiz-live-card");if(!token||!card)return;
+  try{
+   const c=await getClient(),r=await c.functions.invoke("avb-quiz",{body:{action:"portal-state",token}});
+   if(r.error)throw r.error;const d=r.data||{};
+   if(!d.available){card.hidden=true;quizQuestionShown=null;return;}
+   card.hidden=false;const q=d.question;if(!q)return;
+   const changed=quizQuestionShown!==q.id;if(changed){quizQuestionShown=q.id;quizSubmitting=false;}
+   const intro=$("#quiz-mobile-intro"),content=$("#quiz-mobile-content");
+   const board=(d.leaderboard||[]).slice(0,5).map((p,i)=>'<div class="quiz-mobile-rank"><b>'+(i+1)+'. '+qEsc(p.name)+'</b><strong>'+Number(p.points).toLocaleString("fr-FR")+' pts</strong></div>').join("");
+   const status=d.status==="paused"?"⏸ Partie en pause":d.revealed?"✅ Réponse révélée": "⏱ "+d.remaining_seconds+" seconde(s)";
+   intro.textContent=status;
+   let response="";
+   if(d.answered){response='<p class="quiz-answer-sent">Réponse enregistrée ! '+(d.revealed?(d.own_answer?.is_correct?'Bonne réponse : +'+d.own_answer.points_awarded+' points.':'Ce n’était pas la bonne réponse.'):'Attends la révélation de la réponse…')+'</p>';}
+   else if(d.status==="paused")response='<p class="quiz-answer-sent">La question est temporairement suspendue.</p>';
+   else if(d.revealed)response='<p class="quiz-answer-sent">Le temps est écoulé. La bonne réponse est : <b>'+qEsc(q.options[q.correct_index]||"")+'</b></p>';
+   else response='<div class="quiz-mobile-options">'+q.options.map((o,i)=>'<button type="button" class="quiz-mobile-option" data-quiz-answer="'+i+'" '+(quizSubmitting?'disabled':'')+'><span>'+String.fromCharCode(65+i)+'</span>'+qEsc(o)+'</button>').join("")+'</div>';
+   const correct=d.revealed&&Number.isInteger(q.correct_index)?'<p class="quiz-correct-answer">Bonne réponse : '+qEsc(q.options[q.correct_index])+'</p>':"";
+   content.innerHTML='<div class="quiz-mobile-question"><small>QUESTION EN COURS</small><h3>'+qEsc(q.prompt)+'</h3>'+(q.image_url?'<img class="quiz-mobile-image" src="'+qEsc(q.image_url)+'" alt="Illustration de la question">':"")+'<div class="quiz-mobile-timer">'+status+'</div>'+response+correct+'</div><div class="quiz-mobile-board"><b>🏆 Classement individuel</b>'+board+'</div>';
+   content.querySelectorAll("[data-quiz-answer]").forEach(b=>b.onclick=()=>submitQuizAnswer(Number(b.dataset.quizAnswer)));
+  }catch(e){if(!card.hidden)$("#quiz-mobile-intro").textContent="Connexion au QUIZ LIVE momentanément indisponible.";}
+ }
+ async function submitQuizAnswer(selected_index){
+  if(quizSubmitting)return;quizSubmitting=true;const token=localStorage.getItem(REG_KEY);
+  document.querySelectorAll("[data-quiz-answer]").forEach(b=>b.disabled=true);
+  try{const c=await getClient(),r=await c.functions.invoke("avb-quiz",{body:{action:"submit-answer",token,selected_index}});if(r.error)throw r.error;if(r.data?.error)throw Error(r.data.error);await refreshQuizLive();}
+  catch(e){quizSubmitting=false;alert("Réponse non enregistrée : "+(e.message||e));await refreshQuizLive();}
+ }
+\n const kind=f=>f.type.startsWith("image/")?"image":f.type.startsWith("video/")?"video":"";
  function previews(){const box=$("#photo-preview");box.innerHTML="";selectedFiles.forEach(f=>{const u=URL.createObjectURL(f),w=document.createElement("div");w.className="media-preview-item";if(kind(f)==="video"){const v=document.createElement("video");v.src=u;v.controls=true;v.muted=true;v.playsInline=true;w.append(v);}else{const im=document.createElement("img");im.src=u;im.alt="Aperçu de la photo";w.append(im);}const tag=document.createElement("span");tag.textContent=kind(f)==="video"?"VIDÉO":"PHOTO";w.append(tag);box.append(w);});const n=selectedFiles.filter(f=>kind(f)==="image").length;status("#photo-status",selectedFiles.length?n+" photo(s) et "+(selectedFiles.length-n)+" vidéo(s) sélectionnée(s).":"",false);}
  $("#photo-input").addEventListener("change",e=>{selectedFiles=[];for(const f of Array.from(e.target.files||[]).slice(0,8)){if(kind(f)==="image"&&!IMAGE_TYPES.includes(f.type)&&! /\.(jpe?g|png|webp|heic|heif|avif)$/i.test(f.name)){status("#photo-status","Format photo non pris en charge : "+f.name+".",true);continue;}if(kind(f)==="video"&&!VIDEO_TYPES.includes(f.type)){status("#photo-status","Format vidéo non pris en charge : "+f.name+". MP4 (H.264) ou WebM. Les vidéos MOV d’iPhone doivent être converties en MP4 avant l’envoi.",true);continue;}if(!kind(f)){status("#photo-status","Fichier non pris en charge : "+f.name,true);continue;}if(kind(f)==="video"&&f.size>MAX_VIDEO){status("#photo-status","La vidéo "+f.name+" dépasse 100 Mo. Choisis une vidéo plus courte.",true);continue;}selectedFiles.push(f);}if((e.target.files||[]).length>8)status("#photo-status","Maximum 8 fichiers par envoi.",true);previews();});
  $("#send-photos").addEventListener("click",async()=>{if(!selectedFiles.length){status("#photo-status","Choisis au moins une photo ou une vidéo.",true);return;}const b=$("#send-photos");b.disabled=true;let sent=0;try{const c=await getClient(),total=selectedFiles.length;for(let i=0;i<total;i++){const f=selectedFiles[i],t=kind(f);status("#photo-status","Envoi "+(i+1)+"/"+total+" : "+(t==="video"?"vidéo":"photo")+"…",false);const blob=f,ct=f.type||(t==="video"?"video/mp4":"application/octet-stream"),match=f.name.match(/\.([a-z0-9]+)$/i),ext=match?match[1].toLowerCase():(t==="video"?"mp4":"jpg"),rnd=crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2),path=EVENT_ID+"/"+rnd+"."+ext;const up=await c.storage.from(config.bucket||"event-photos").upload(path,blob,{contentType:ct,cacheControl:"3600",upsert:false});if(up.error)throw up.error;const ins=await c.from("event_photos").insert({event_id:EVENT_ID,storage_path:path,original_name:f.name,approved:true,media_type:t,content_type:ct,file_size:blob.size});if(ins.error)throw ins.error;sent++;}selectedFiles=[];$("#photo-input").value="";$("#photo-preview").innerHTML="";status("#photo-status",sent+" fichier(s) envoyé(s). Ils sont maintenant publiés dans la galerie !",false);}catch(err){status("#photo-status","Envoi interrompu après "+sent+" fichier(s) : "+(err.message||"vérifie Supabase."),true);}finally{b.disabled=false;}});
