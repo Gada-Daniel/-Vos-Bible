@@ -62,7 +62,7 @@
   const token=localStorage.getItem(REG_KEY),card=$("#quiz-live-card");if(!token||!card)return;
   try{
    const c=await getClient(),r=await c.functions.invoke("avb-quiz",{body:{action:"portal-state",token}});
-   if(r.error)throw r.error;const d=r.data||{};
+   if(r.data?.error)throw Error(r.data.error);if(r.error)throw r.error;const d=r.data||{};
    if(!d.available){card.hidden=true;quizQuestionShown=null;return;}
    card.hidden=false;const q=d.question;if(!q)return;
    quizRemaining=Math.max(0,Number(d.remaining_seconds||0));quizMode=d.status==="active"&&!d.revealed?"active":d.status;
@@ -84,7 +84,7 @@
  async function submitQuizAnswer(selected_index){
   if(quizSubmitting)return;quizSubmitting=true;const token=localStorage.getItem(REG_KEY);
   document.querySelectorAll("[data-quiz-answer]").forEach(b=>b.disabled=true);
-  try{const c=await getClient(),r=await c.functions.invoke("avb-quiz",{body:{action:"submit-answer",token,selected_index}});if(r.error)throw r.error;if(r.data?.error)throw Error(r.data.error);await refreshQuizLive();}
+  try{const c=await getClient(),r=await c.functions.invoke("avb-quiz",{body:{action:"submit-answer",token,selected_index}});if(r.data?.error)throw Error(r.data.error);if(r.error)throw r.error;await refreshQuizLive();}
   catch(e){quizSubmitting=false;alert("Réponse non enregistrée : "+(e.message||e));await refreshQuizLive();}
  }
 
