@@ -39,5 +39,6 @@ $("#quiz-reset-form").onclick=resetQuizForm;
 async function quizCommand(command){try{await quizCall("admin-session",{command});await loadQuizAdmin()}catch(e){alert("Action QUIZ LIVE impossible : "+(e.message||e))}}
 $("#quiz-start").onclick=()=>quizCommand("start");$("#quiz-pause").onclick=()=>quizCommand("pause");$("#quiz-resume").onclick=()=>quizCommand("resume");$("#quiz-next").onclick=()=>quizCommand("next");$("#quiz-end").onclick=()=>{if(confirm("Terminer cette partie QUIZ LIVE ?"))quizCommand("end")};
 document.querySelector('[data-tab="quiz"]')?.addEventListener("click",()=>{loadQuizAdmin();if(!quizRefreshTimer)quizRefreshTimer=setInterval(()=>{if(!$("#tab-quiz").hidden)loadQuizAdmin()},5000)});
-\nclient().then(c=>{c.auth.onAuthStateChange((_event,session)=>{if(session)checkSession().catch(()=>showLogin());else showLogin()});checkSession().catch(()=>showLogin())}).catch(()=>showLogin());
+
+client().then(c=>{c.auth.onAuthStateChange((_event,session)=>{if(session)checkSession().catch(()=>showLogin());else showLogin()});checkSession().catch(()=>showLogin())}).catch(()=>showLogin());
 })();
