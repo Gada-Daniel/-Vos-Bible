@@ -84,7 +84,7 @@
  async function submitQuizAnswer(selected_index){
   if(quizSubmitting)return;quizSubmitting=true;const token=localStorage.getItem(REG_KEY);
   document.querySelectorAll("[data-quiz-answer]").forEach(b=>b.disabled=true);
-  try{const c=await getClient(),r=await c.functions.invoke("avb-quiz",{body:{action:"submit-answer",token,selected_index}});if(r.data?.error)throw Error(r.data.error);if(r.error)throw r.error;const check=await c.functions.invoke("avb-quiz",{body:{action:"portal-state",token}});if(check.data?.error)throw Error(check.data.error);if(check.error)throw check.error;if(!check.data?.answered)throw Error("Le serveur n’a pas confirmé l’enregistrement. Réessaie avant la fin du chronomètre.");await refreshQuizLive();}
+  try{const c=await getClient(),r=await c.functions.invoke("avb-quiz",{body:{action:"submit-answer",token,selected_index}});if(r.data?.error)throw Error(r.data.error);if(r.error)throw r.error;if(r.data?.accepted!==true)throw Error("Le serveur n’a pas confirmé l’enregistrement. Réessaie avant la fin du chronomètre.");await refreshQuizLive();}
   catch(e){quizSubmitting=false;alert("Réponse non enregistrée : "+(e.message||e));await refreshQuizLive();}
  }
 
