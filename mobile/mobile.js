@@ -47,7 +47,7 @@
    const tokenHash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
    const result=await client.from("participants").insert({event_id:EVENT_ID,first_name,last_name,age,church,access_token_hash:tokenHash});
    if(result.error)throw result.error;
-   localStorage.setItem(REG_KEY,token);registrationForm.reset();
+   localStorage.setItem(REG_KEY,token);if(window.avbInitMobileGame)window.avbInitMobileGame();registrationForm.reset();
    status("#registration-status","Inscription enregistrée ! Bienvenue dans ton espace participant.",false);
    unlock();await refreshParticipantPortal();if(portalTimer)clearInterval(portalTimer);portalTimer=setInterval(refreshParticipantPortal,6000);refreshQuizLive();subscribeQuizRealtime();startQuizClock();if(quizTimer)clearInterval(quizTimer);quizTimer=setInterval(refreshQuizLive,2500);
   }catch(error){
