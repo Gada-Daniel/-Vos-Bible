@@ -1070,3 +1070,12 @@ body:fullscreen .top{width:100vw;max-width:100vw;box-sizing:border-box}
 .avb-scripture{position:relative;z-index:5;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;padding:14px 18px 22px;margin:24px auto 0;max-width:980px;text-align:center;color:#064c50;font-family:Georgia,serif;font-size:clamp(13px,2vw,17px)}
 .avb-scripture strong{color:#c28d18;white-space:nowrap;font-family:Inter,Arial,sans-serif;font-size:.85em;letter-spacing:.06em}
 @media(max-width:600px){.avb-corner-emblem{top:8px;right:8px;width:44px;height:44px}.avb-scripture{padding:12px 48px 18px;font-size:13px}}
+
+.hub-grid{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.draw-public-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;margin:26px 0}
+.draw-public-card{padding:26px 22px;text-align:center;border-radius:24px;background:linear-gradient(145deg,#fff,#f5f0ff);border:2px solid #d8b653;box-shadow:0 12px 30px #1306221c}
+.draw-public-card>span{font-size:38px}.draw-public-card h2{color:#2c1554}.draw-public-card p{color:#587477}
+.public-wheel{width:142px;height:142px;border-radius:50%;margin:20px auto;display:grid;place-items:center;font-size:58px;background:conic-gradient(#f6c445,#fff1a7,#15a6a0,#f6c445);border:8px solid white;box-shadow:0 0 0 3px #d5aa37,0 8px 18px #24104422}
+.public-wheel.spinning{animation:avbPublicSpin 1.4s cubic-bezier(.15,.7,.2,1) infinite}
+@keyframes avbPublicSpin{to{transform:rotate(1080deg)}}
+.draw-public-card h3{min-height:2.4em;color:#087c80}.draw-public-card button{width:100%}.draw-public-status{text-align:center;font-weight:800;color:#087c80;min-height:28px}
