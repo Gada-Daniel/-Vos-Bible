@@ -89,7 +89,7 @@ async function launchScene(id){const a=sceneAssignments.find(x=>x.id===id);if(!a
  }
 async function clearScene(id){if(!confirm("Retirer cette scène de l’espace mobile de l’équipe ?"))return;const r=await db.from("avb_scene_assignments").update({status:"cleared"}).eq("id",id).eq("event_id",EVENT);if(r.error){alert(r.error.message);return}await loadSceneAdmin()}
 document.querySelector('[data-tab="scenes"]')?.addEventListener("click",loadSceneAdmin);
-document.querySelector('[data-tab="scenes"]')?.addEventListener("click",loadSceneAdmin);
+
 document.querySelectorAll("[data-scene-control]").forEach(b=>b.onclick=async()=>{if(!sceneSessionId)return;const command=b.dataset.sceneControl;if(command==="finish"&&!confirm("Terminer cette session de Scène mystérieuse ?"))return;b.disabled=true;try{const r=await db.functions.invoke("avb-games",{body:{action:"admin-scene-control",session_id:sceneSessionId,command}});if(r.error)throw r.error;if(r.data?.error)throw Error(r.data.error);$("#scene-status").textContent=command==="finish"?"Session terminée.":"Commande exécutée : "+command+".";await loadSceneAdmin();}catch(e){$("#scene-status").textContent="Commande impossible : "+(e.message||e);}finally{b.disabled=false;}});
 let drawBusy={individual:false,team:false};
 async function drawCall(action,type){const c=await client();const r=await c.functions.invoke("avb-games",{body:{action,draw_type:type}});if(r.error)throw r.error;if(r.data?.error)throw Error(r.data.error);return r.data}
