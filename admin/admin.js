@@ -43,14 +43,14 @@ document.querySelector('[data-tab="quiz"]')?.addEventListener("click",()=>{loadQ
 
 let sceneCards=[],sceneAssignments=[];
 async function loadSceneAdmin(){
- const [cr,ar,tr]=await Promise.all([db.from("avb_scene_cards").select("*").eq("event_id",EVENT).order("sort_order"),db.from("avb_scene_assignments").select("*,teams(name),avb_scene_cards(title)").eq("event_id",EVENT),db.from("teams").select("id,name").eq("event_id",EVENT).order("name")]);
- if(cr.error||ar.error||tr.error){$("#scene-status").textContent=(cr.error||ar.error||tr.error).message;return}
- sceneCards=cr.data;sceneAssignments=ar.data;const teamsList=tr.data;
+ const [cr,ar,tr,mr]=await Promise.all([db.from("avb_scene_cards").select("*").eq("event_id",EVENT).order("sort_order"),db.from("avb_scene_assignments").select("*,teams(name),avb_scene_cards(title)").eq("event_id",EVENT),db.from("teams").select("id,name").eq("event_id",EVENT).order("name"),db.from("team_members").select("participant_id,team_id").eq("event_id",EVENT)]);
+ if(cr.error||ar.error||tr.error||mr.error){$("#scene-status").textContent=(cr.error||ar.error||tr.error||mr.error).message;return}
+ sceneTeamMap=new Map(mr.data.map(x=>[x.participant_id,x.team_id]));sceneCards=cr.data;sceneAssignments=ar.data;const teamsList=tr.data;
  $("#scene-count").textContent=sceneCards.length+" scènes disponibles";
- $("#scene-team").innerHTML=teamsList.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join("");
+ $("#scene-team").innerHTML=teamsList.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join("");refreshScenePeople();
  $("#scene-card-select").innerHTML='<option value="">Choisir une scène…</option>'+sceneCards.filter(x=>x.active).map(x=>'<option value="'+x.id+'">'+esc(x.title)+' · '+esc(x.bible_reference)+'</option>').join("");
- $("#scene-library").innerHTML=sceneCards.map(x=>'<article class="scene-admin-card"><div><b>'+esc(x.title)+'</b><small>'+esc(x.bible_reference)+'</small><p>'+esc(x.description)+'</p></div><div class="actions"><button class="primary" data-scene-launch-all="'+x.id+'">▶ Lancer pour toutes les équipes</button><button class="ghost" data-scene-edit="'+x.id+'">Modifier</button><button class="ghost danger" data-scene-delete="'+x.id+'">Supprimer</button></div></article>').join("");
- $("#scene-library").querySelectorAll("[data-scene-edit]").forEach(b=>b.onclick=()=>editScene(b.dataset.sceneEdit));$("#scene-library").querySelectorAll("[data-scene-launch-all]").forEach(b=>b.onclick=()=>launchSceneAll(b.dataset.sceneLaunchAll));
+ $("#scene-library").innerHTML=sceneCards.map(x=>'<article class="scene-admin-card"><div><b>'+esc(x.title)+'</b><small>'+esc(x.bible_reference)+'</small><p>'+esc(x.description)+'</p></div><div class="actions"><button class="ghost" data-scene-edit="'+x.id+'">Modifier</button><button class="ghost danger" data-scene-delete="'+x.id+'">Supprimer</button></div></article>').join("");
+ $("#scene-library").querySelectorAll("[data-scene-edit]").forEach(b=>b.onclick=()=>editScene(b.dataset.sceneEdit));
  $("#scene-library").querySelectorAll("[data-scene-delete]").forEach(b=>b.onclick=()=>deleteScene(b.dataset.sceneDelete));
  $("#scene-assignments").innerHTML=sceneAssignments.map(a=>'<article class="scene-admin-card"><div><b>'+esc(a.teams?.name||"Équipe")+'</b><small>'+esc(a.custom_title||a.avb_scene_cards?.title||"Scène personnalisée")+'</small><p>'+esc(a.status==="active"?"JEU LANCÉ · visible sur mobile":a.status==="sent"?"Prête · en attente du lancement":"Retirée")+'</p></div><div class="actions">'+(a.status==="sent"?'<button class="primary" data-scene-launch="'+a.id+'">▶ Lancer le jeu</button>':a.status==="active"?'<button class="ghost" data-scene-launch="'+a.id+'">↻ Relancer le chrono</button>':"")+'<button class="ghost danger" data-scene-clear="'+a.id+'">Retirer</button></div></article>').join("")||"Aucune scène envoyée.";
  $("#scene-assignments").querySelectorAll("[data-scene-launch]").forEach(b=>b.onclick=()=>launchScene(b.dataset.sceneLaunch));
