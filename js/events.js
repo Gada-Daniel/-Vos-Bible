@@ -18,7 +18,7 @@
     // lorsque le dépôt est publié sous /a-vos-bible/ ou un autre sous-chemin.
     const url = new URL("mobile/", document.baseURI || location.href);
     url.searchParams.set("event", EVENT_ID);
-    url.searchParams.set("name", "À Vos Bible");
+    url.searchParams.set("name", "À Vos Bibles");
     return url.href;
   };
   const qrUrl = () => "https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=12&data=" + encodeURIComponent(mobileUrl());
@@ -225,7 +225,7 @@
     const content = stage.querySelector(".avb-live-bubble-content");
     const name = esc(item.name || "Participant");
     if (item.type === "comment") {
-      content.innerHTML = '<div class="avb-live-bubble-kicker">💬 NOUVEAU COMMENTAIRE</div><div class="avb-live-bubble-avatar">💬</div><b class="avb-live-bubble-name">' + name + '</b><p class="avb-live-bubble-message">' + esc(item.text || "") + '</p><small>À Vos Bible · En direct</small>';
+      content.innerHTML = '<div class="avb-live-bubble-kicker">💬 NOUVEAU COMMENTAIRE</div><div class="avb-live-bubble-avatar">💬</div><b class="avb-live-bubble-name">' + name + '</b><p class="avb-live-bubble-message">' + esc(item.text || "") + '</p><small>À Vos Bibles · En direct</small>';
     } else {
       const bucket = config.bucket || "event-photos";
       const mediaUrl = supabase.storage.from(bucket).getPublicUrl(item.storage_path).data.publicUrl;
@@ -233,7 +233,7 @@
       const media = item.media_type === "video"
         ? '<video class="avb-live-bubble-media" controls autoplay muted playsinline><source src="' + esc(mediaUrl) + '" type="' + esc(item.content_type || "video/mp4") + '"></video>'
         : '<img class="avb-live-bubble-media" src="' + esc(mediaUrl) + '" alt="Photo envoyée par un participant">';
-      content.innerHTML = '<div class="avb-live-bubble-kicker">✨ NOUVEAU SOUVENIR PARTAGÉ</div>' + media + '<b class="avb-live-bubble-name">' + title + '</b><small>À Vos Bible · En direct</small>';
+      content.innerHTML = '<div class="avb-live-bubble-kicker">✨ NOUVEAU SOUVENIR PARTAGÉ</div>' + media + '<b class="avb-live-bubble-name">' + title + '</b><small>À Vos Bibles · En direct</small>';
     }
     liveBubbleBusy = true;
     stage.classList.add("is-visible");
@@ -348,8 +348,8 @@
     modal.id = "event-modal";
     modal.className = "event-modal";
     modal.innerHTML =
-      '<div class="event-dialog"><button class="event-close" aria-label="Fermer">×</button><span class="eyebrow">ESPACE PARTICIPANT</span><h2>Le QR code permanent de À Vos Bible</h2><p>Les participants scannent ce code pour ouvrir directement l’espace mobile, envoyer leurs questions et partager leurs photos.</p>' +
-      '<div class="event-result"><img alt="QR code permanent" src="' + qrUrl() + '"><b>À Vos Bible – Espace mobile</b><input readonly value="' + esc(mobileUrl()) + '" id="event-link"><button class="btn ghost" id="copy-event">Copier le lien</button><a class="event-anchor" href="' + esc(mobileUrl()) + '" target="_blank" rel="noopener">Tester la page mobile ↗</a></div></div>';
+      '<div class="event-dialog"><button class="event-close" aria-label="Fermer">×</button><span class="eyebrow">ESPACE PARTICIPANT</span><h2>Le QR code permanent de À Vos Bibles</h2><p>Les participants scannent ce code pour ouvrir directement l’espace mobile, envoyer leurs questions et partager leurs photos.</p>' +
+      '<div class="event-result"><img alt="QR code permanent" src="' + qrUrl() + '"><b>À Vos Bibles – Espace mobile</b><input readonly value="' + esc(mobileUrl()) + '" id="event-link"><button class="btn ghost" id="copy-event">Copier le lien</button><a class="event-anchor" href="' + esc(mobileUrl()) + '" target="_blank" rel="noopener">Tester la page mobile ↗</a></div></div>';
     document.body.append(modal);
     modal.addEventListener("click", (event) => {
       if (event.target === modal || event.target.closest(".event-close")) modal.classList.remove("show");
