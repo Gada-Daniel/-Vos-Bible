@@ -1,4 +1,4 @@
-# À Vos Bible — GitHub Pages + Supabase
+# À Vos Bibles — GitHub Pages + Supabase
 
 ## Publication
 Le site est servi par GitHub Pages depuis la branche `main` à la racine du dépôt.
