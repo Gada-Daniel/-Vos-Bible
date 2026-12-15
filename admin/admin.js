@@ -49,8 +49,8 @@ async function loadSceneAdmin(){
  $("#scene-count").textContent=sceneCards.length+" scènes disponibles";
  $("#scene-team").innerHTML=teamsList.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join("");
  $("#scene-card-select").innerHTML='<option value="">Choisir une scène…</option>'+sceneCards.filter(x=>x.active).map(x=>'<option value="'+x.id+'">'+esc(x.title)+' · '+esc(x.bible_reference)+'</option>').join("");
- $("#scene-library").innerHTML=sceneCards.map(x=>'<article class="scene-admin-card"><div><b>'+esc(x.title)+'</b><small>'+esc(x.bible_reference)+'</small><p>'+esc(x.description)+'</p></div><div class="actions"><button class="ghost" data-scene-edit="'+x.id+'">Modifier</button><button class="ghost danger" data-scene-delete="'+x.id+'">Supprimer</button></div></article>').join("");
- $("#scene-library").querySelectorAll("[data-scene-edit]").forEach(b=>b.onclick=()=>editScene(b.dataset.sceneEdit));
+ $("#scene-library").innerHTML=sceneCards.map(x=>'<article class="scene-admin-card"><div><b>'+esc(x.title)+'</b><small>'+esc(x.bible_reference)+'</small><p>'+esc(x.description)+'</p></div><div class="actions"><button class="primary" data-scene-launch-all="'+x.id+'">▶ Lancer pour toutes les équipes</button><button class="ghost" data-scene-edit="'+x.id+'">Modifier</button><button class="ghost danger" data-scene-delete="'+x.id+'">Supprimer</button></div></article>').join("");
+ $("#scene-library").querySelectorAll("[data-scene-edit]").forEach(b=>b.onclick=()=>editScene(b.dataset.sceneEdit));$("#scene-library").querySelectorAll("[data-scene-launch-all]").forEach(b=>b.onclick=()=>launchSceneAll(b.dataset.sceneLaunchAll));
  $("#scene-library").querySelectorAll("[data-scene-delete]").forEach(b=>b.onclick=()=>deleteScene(b.dataset.sceneDelete));
  $("#scene-assignments").innerHTML=sceneAssignments.map(a=>'<article class="scene-admin-card"><div><b>'+esc(a.teams?.name||"Équipe")+'</b><small>'+esc(a.custom_title||a.avb_scene_cards?.title||"Scène personnalisée")+'</small><p>'+esc(a.status==="active"?"JEU LANCÉ · visible sur mobile":a.status==="sent"?"Prête · en attente du lancement":"Retirée")+'</p></div><div class="actions">'+(a.status==="sent"?'<button class="primary" data-scene-launch="'+a.id+'">▶ Lancer le jeu</button>':a.status==="active"?'<button class="ghost" data-scene-launch="'+a.id+'">↻ Relancer le chrono</button>':"")+'<button class="ghost danger" data-scene-clear="'+a.id+'">Retirer</button></div></article>').join("")||"Aucune scène envoyée.";
  $("#scene-assignments").querySelectorAll("[data-scene-launch]").forEach(b=>b.onclick=()=>launchScene(b.dataset.sceneLaunch));
@@ -62,7 +62,25 @@ $("#scene-form").addEventListener("submit",async e=>{e.preventDefault();const id
 $("#scene-reset").onclick=resetSceneForm;
 async function deleteScene(id){if(!confirm("Supprimer cette scène de la bibliothèque ?"))return;const r=await db.from("avb_scene_cards").delete().eq("id",id).eq("event_id",EVENT);if(r.error){alert(r.error.message);return}await loadSceneAdmin()}
 $("#scene-send").onclick=async()=>{const teamId=$("#scene-team").value,cardId=$("#scene-card-select").value;if(!teamId||!cardId){$("#scene-status").textContent="Choisis une équipe et une scène.";return}try{const r=await db.from("avb_scene_assignments").upsert({event_id:EVENT,team_id:teamId,scene_card_id:cardId,custom_title:null,custom_description:null,round_number:Number($("#scene-round").value)||1,status:"sent",assigned_by:user.id,assigned_at:new Date().toISOString()},{onConflict:"event_id,team_id"});if(r.error)throw r.error;$("#scene-status").textContent="Scène envoyée à l’équipe.";await loadSceneAdmin()}catch(err){$("#scene-status").textContent="Envoi impossible : "+err.message}};
-async function launchScene(id){const r=await db.from("avb_scene_assignments").update({status:"active",started_at:new Date().toISOString()}).eq("id",id).eq("event_id",EVENT);if(r.error){alert("Lancement impossible : "+r.error.message);return}$("#scene-status").textContent="Jeu lancé ! La carte et le chronomètre apparaissent sur les téléphones de l’équipe.";await loadSceneAdmin()}
+async function launchScene(id){const r=await db.from("avb_scene_assignments").update({status:"active",started_at:new Date().toISOString()}).eq("id",id).eq("event_id",EVENT);if(r.error){alert("Lancement impossible : "+r.error.message);return}$("#scene-status").textContent="Jeu lancé pour cette équipe.";await loadSceneAdmin()}
+ async function launchSceneAll(cardId){
+  const card=sceneCards.find(x=>x.id===cardId);if(!card)return;
+  if(!confirm("Lancer « "+card.title+" » pour toutes les équipes ? La scène et le chronomètre seront affichés sur le grand écran et les téléphones des participants."))return;
+  const buttons=$("#scene-library").querySelectorAll("[data-scene-launch-all]");buttons.forEach(b=>b.disabled=true);
+  try{
+   const now=new Date().toISOString(),round=Number($("#scene-round").value)||1;
+   const teamsResult=await db.from("teams").select("id").eq("event_id",EVENT);
+   if(teamsResult.error)throw teamsResult.error;if(!teamsResult.data?.length)throw Error("Aucune équipe n'est configurée.");
+   const assignments=teamsResult.data.map(t=>({event_id:EVENT,team_id:t.id,scene_card_id:card.id,custom_title:null,custom_description:null,round_number:round,status:"active",assigned_by:user.id,assigned_at:now,started_at:now}));
+   const saved=await db.from("avb_scene_assignments").upsert(assignments,{onConflict:"event_id,team_id"});if(saved.error)throw saved.error;
+   const game={game_key:"scene-biblique",game_title:"La scène biblique mystère",mode:"team",round_number:round,round_data:{prompt:card.title+" — "+card.description,items:[card.bible_reference].filter(Boolean)},settings:{timer_seconds:90,points_correct:10,speed_bonus:0}};
+   const started=await db.functions.invoke("avb-games",{body:{action:"admin-start",game}});
+   if(started.error)throw started.error;if(started.data?.error)throw Error(started.data.error);
+   $("#scene-status").textContent="🎬 Scène lancée pour "+teamsResult.data.length+" équipe(s) : grand écran et mobiles synchronisés. Aucune solution n'est affichée.";
+   await loadSceneAdmin();
+  }catch(err){$("#scene-status").textContent="Lancement impossible : "+(err.message||err);alert("Lancement impossible : "+(err.message||err));}
+  finally{buttons.forEach(b=>b.disabled=false);}
+ }
 async function clearScene(id){if(!confirm("Retirer cette scène de l’espace mobile de l’équipe ?"))return;const r=await db.from("avb_scene_assignments").update({status:"cleared"}).eq("id",id).eq("event_id",EVENT);if(r.error){alert(r.error.message);return}await loadSceneAdmin()}
 document.querySelector('[data-tab="scenes"]')?.addEventListener("click",loadSceneAdmin);
 client().then(c=>{c.auth.onAuthStateChange((_event,session)=>{if(session)checkSession().catch(()=>showLogin());else showLogin()});checkSession().catch(()=>showLogin())}).catch(()=>showLogin());
