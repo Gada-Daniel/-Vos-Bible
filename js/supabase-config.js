@@ -1,4 +1,4 @@
-// Configuration publique Supabase pour À Vos Bible.
+// Configuration publique Supabase pour À Vos Bibles.
 // La clé sb_publishable est conçue pour être utilisée dans le navigateur.
 // Ne jamais placer ici une clé sb_secret ou service_role.
 window.AVB_SUPABASE = {
