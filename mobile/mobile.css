@@ -58,3 +58,6 @@ header img{width:42px;height:42px;object-fit:contain;background:#fff;border-radi
 .quiz-mobile-rank strong{white-space:nowrap}
 
 .scene-mobile-timer{margin:18px 0 0;padding:14px 16px;border:1px solid #d9b866;border-radius:16px;background:linear-gradient(135deg,#32106f,#4c237d);color:#ffe7a4;font-weight:800;text-align:center;font-size:1.05rem;}
+
+/* Pendant la Scène biblique, masquer les anciens panneaux de jeu génériques. */
+body.scene-game-active #avb-mobile-game,body.scene-game-active #quiz-live-card{display:none!important}
