@@ -17,3 +17,47 @@
 .avb-mobile-verse-input:disabled{opacity:.75}
 .avb-mobile-verse-answer{display:inline-block;margin:2px 4px;padding:3px 9px;border-radius:8px;background:#f6df91;color:#30144c}
 .avb-mg-result{font-weight:700;margin-top:12px}
+
+
+/* Grand écran : le panneau de jeu doit couvrir toute la surface visible,
+   sans hériter de la largeur maximale des sections du site. */
+html:has(#avb-big-game.show),
+body:has(#avb-big-game.show){
+  width:100%!important;
+  height:100%!important;
+  min-height:100%!important;
+  margin:0!important;
+  overflow:hidden!important;
+}
+#avb-big-game,
+#avb-big-game.show{
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100vh!important;
+  height:100dvh!important;
+  min-width:100vw!important;
+  min-height:100vh!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  transform:none!important;
+  box-sizing:border-box!important;
+  z-index:2147483000!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  padding:clamp(18px,4vw,64px)!important;
+}
+#avb-big-game.show{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+#avb-big-game #avb-big-items,
+#avb-big-game #avb-big-board{
+  width:min(1100px,100%)!important;
+  max-width:100%!important;
+}
