@@ -8,3 +8,12 @@
 
 /* Espace dédié : Le Verset à trous */
 .avb-verse-text{font-size:clamp(20px,4.5vw,30px);line-height:2.1;padding:16px;border-radius:18px;background:#fff;color:#2d1746;overflow-wrap:anywhere}.avb-verse-blank{display:inline-block;width:clamp(88px,18vw,150px);max-width:100%;margin:3px;padding:8px 7px;border:0;border-bottom:3px solid #c69b42;border-radius:8px 8px 2px 2px;background:#f6edff;color:#281044;font:700 17px Inter,system-ui;text-align:center}.avb-verse-blank:focus{outline:2px solid #8b5cf6;outline-offset:2px}.avb-big-verse{font-size:clamp(25px,4vw,48px);line-height:1.9;text-align:center;padding:22px}.avb-verse-admin{margin-top:24px;padding:22px;border:1px solid #d5bd85;border-radius:18px;background:linear-gradient(145deg,#fffaf0,#f6efff);color:#281044}.avb-verse-admin textarea{width:100%;box-sizing:border-box;padding:14px;border:1px solid #c9b9d8;border-radius:12px;font:inherit}.avb-verse-admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}.avb-verse-admin-grid label{display:grid;gap:6px}.avb-verse-admin-grid input{padding:10px;border:1px solid #c9b9d8;border-radius:9px}.avb-verse-admin-actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}.avb-verse-admin-actions button{padding:11px 15px;border:1px solid #c6a45e;border-radius:10px;background:#fff;color:#32106f;font-weight:800}.avb-verse-admin-actions .avb-game-primary{background:linear-gradient(120deg,#f8df91,#d6aa48);color:#32106f}.avb-verse-ranking{display:grid;gap:6px}.avb-verse-ranking p{padding:10px;background:#fff;border-radius:9px}@media(max-width:600px){.avb-verse-text{padding:10px;font-size:19px}.avb-verse-blank{width:94px;font-size:15px}}
+
+/* Verset à trous — saisie mobile lisible */
+.avb-mobile-verse-card{margin:14px 0;padding:18px;border:1px solid rgba(255,215,120,.55);border-radius:18px;background:rgba(255,255,255,.08);color:inherit}
+.avb-mobile-verse-card h3{margin:0 0 14px;font-size:1.15rem}
+.avb-mobile-verse-text{font-size:clamp(18px,4.8vw,25px);line-height:2.35;overflow-wrap:anywhere}
+.avb-mobile-verse-input{display:inline-block;width:clamp(92px,25vw,145px);min-height:44px;margin:3px 4px;padding:7px 10px;border:2px solid #e8cf78;border-radius:10px;background:#fff;color:#24113f;font-size:17px;font-weight:700;text-align:center;vertical-align:middle}
+.avb-mobile-verse-input:disabled{opacity:.75}
+.avb-mobile-verse-answer{display:inline-block;margin:2px 4px;padding:3px 9px;border-radius:8px;background:#f6df91;color:#30144c}
+.avb-mg-result{font-weight:700;margin-top:12px}
