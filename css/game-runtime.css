@@ -61,3 +61,6 @@ body:has(#avb-big-game.show){
   width:min(1100px,100%)!important;
   max-width:100%!important;
 }
+
+/* Respecter l'état hidden du bloc jeu sur mobile, malgré les styles .mobile-card. */
+#avb-mobile-game[hidden],#quiz-live-card[hidden]{display:none!important;}
