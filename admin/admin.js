@@ -68,8 +68,8 @@ let sceneTeamMap=new Map(),scenePeople=[];
 function refreshScenePeople(){const teamId=$("#scene-team").value;const list=scenePeople.filter(p=>sceneTeamMap.get(p.id)===teamId);$("#scene-person").innerHTML='<option value="">Choisir le mimeur…</option>'+list.map(p=>'<option value="'+p.id+'">'+esc(p.first_name+" "+p.last_name)+'</option>').join("");}
 $("#scene-team").addEventListener("change",refreshScenePeople);
 $("#scene-send").onclick=async()=>{
- const personId=$("#scene-person").value,teamId=$("#scene-team").value,ids=Array.from($("#scene-card-select").selectedOptions).map(o=>o.value).filter(Boolean),custom=$("#scene-custom-prompt").value.trim(),cards=ids.map(id=>sceneCards.find(x=>x.id===id)).filter(Boolean),deck=[...cards.map(x=>({title:x.title})),...(custom?[{title:custom}]:[])];
- if(!teamId||!personId||!deck.length){$("#scene-status").textContent="Choisis une équipe, son mimeur et au moins un personnage biblique.";return;}
+ const personId=$("#scene-person").value,teamId=$("#scene-team").value,custom=$("#scene-custom-prompt").value.trim(),cards=sceneCards.filter(x=>x.active),deck=[...cards.map(x=>({title:x.title})),...(custom?[{title:custom}]:[])];
+ if(!teamId||!personId||!deck.length){$("#scene-status").textContent="Choisis une équipe et son mimeur. La banque biblique complète est chargée automatiquement.";return;}
  const b=$("#scene-send");b.disabled=true;
  try{
   const round=Number($("#scene-round").value)||1,duration=Math.max(30,Math.min(300,Number($("#scene-duration").value)||120));
