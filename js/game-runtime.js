@@ -81,6 +81,34 @@ function screenInit(){
  quizPanel.id="avb-quiz-projection";
  quizPanel.innerHTML='<main class="screen"><div class="quiz-top"><span id="avb-qp-number">QUESTION EN COURS</span><span id="avb-qp-status">EN DIRECT</span><strong id="avb-qp-count">1</strong></div><div class="question-panel"><div id="avb-qp-image"></div><h1 id="avb-qp-question"></h1></div><div id="avb-qp-options" class="answer-options"></div><div id="avb-qp-correct" class="correct-answer" hidden></div><aside class="live-board"><h2>🏆 Classement individuel</h2><div id="avb-qp-board"></div></aside></main>';
  document.documentElement.append(quizPanel);
+ const quizLayout=()=>{
+  quizPanel.style.setProperty("position","fixed","important");
+  quizPanel.style.setProperty("inset","0","important");
+  quizPanel.style.setProperty("width","100vw","important");
+  quizPanel.style.setProperty("height","100vh","important");
+  quizPanel.style.setProperty("height","100dvh","important");
+  quizPanel.style.setProperty("overflow-y","auto","important");
+  const main=quizPanel.querySelector("main.screen");
+  if(main){
+   main.style.setProperty("display","grid","important");
+   main.style.setProperty("grid-template-columns","minmax(0,1fr)","important");
+   main.style.setProperty("grid-auto-flow","row","important");
+   main.style.setProperty("align-items","stretch","important");
+   main.style.setProperty("justify-content","start","important");
+   main.style.setProperty("width","100%","important");
+   main.style.setProperty("max-width","1500px","important");
+   main.style.setProperty("margin","0 auto","important");
+   main.style.setProperty("min-height","100vh","important");
+   main.style.setProperty("padding","clamp(18px,3vw,42px)","important");
+   for(const selector of [".quiz-top",".question-panel",".answer-options",".correct-answer",".live-board"]){
+    const el=main.querySelector(selector);
+    if(el){el.style.setProperty("grid-column","1 / -1","important");el.style.setProperty("width","100%","important");el.style.setProperty("max-width","100%","important");}
+   }
+   const opts=main.querySelector(".answer-options");
+   if(opts){opts.style.setProperty("display","grid","important");opts.style.setProperty("grid-template-columns","repeat(2,minmax(0,1fr))","important");}
+  }
+ };
+ quizLayout();
  const q$=id=>quizPanel.querySelector("#avb-qp-"+id);
  const showQuiz=async()=>{
   const r=await fetch(CFG.url+"/functions/v1/avb-quiz",{method:"POST",headers:{apikey:CFG.anonKey,"Content-Type":"application/json"},body:JSON.stringify({action:"screen-state"})});
