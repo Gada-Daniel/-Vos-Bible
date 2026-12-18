@@ -79,7 +79,7 @@ function screenInit(){
  const fitPanel=()=>{for(const [k,v] of Object.entries({position:"fixed",top:"0",right:"0",bottom:"0",left:"0",inset:"0",width:"100vw",height:"100vh",minWidth:"100vw",minHeight:"100vh",maxWidth:"none",maxHeight:"none",margin:"0",padding:"clamp(18px,4vw,64px)",boxSizing:"border-box",zIndex:"2147483647",transform:"none",borderRadius:"0"}))panel.style.setProperty(k,v,"important");};
  const quizPanel=document.createElement("section");
  quizPanel.id="avb-quiz-projection";
- quizPanel.innerHTML='<main class="screen"><div class="quiz-top"><span id="avb-qp-number">QUESTION EN COURS</span><span id="avb-qp-status">EN DIRECT</span><span id="avb-qp-timer" class="quiz-countdown">15 s</span><strong id="avb-qp-count">1</strong></div><div class="question-panel"><div id="avb-qp-image"></div><h1 id="avb-qp-question"></h1></div><div id="avb-qp-options" class="answer-options"></div><div id="avb-qp-correct" class="correct-answer" hidden></div><aside class="live-board"><h2>🏆 Classement individuel</h2><div id="avb-qp-board"></div></aside></main>';
+ quizPanel.innerHTML='<main class="screen"><div class="quiz-top"><span id="avb-qp-number">QUESTION EN COURS</span><span id="avb-qp-status">EN DIRECT</span><div id="avb-qp-timer" class="quiz-countdown"><span class="quiz-countdown-label">⏱ TEMPS RESTANT</span><strong id="avb-qp-time-value">15 s</strong></div><strong id="avb-qp-count">1</strong></div><div class="question-panel"><div id="avb-qp-image"></div><h1 id="avb-qp-question"></h1></div><div id="avb-qp-options" class="answer-options"></div><div id="avb-qp-correct" class="correct-answer" hidden></div><aside class="live-board"><h2>🏆 Classement individuel</h2><div id="avb-qp-board"></div></aside></main>';
  document.documentElement.append(quizPanel);
  const quizLayout=()=>{
   quizPanel.style.setProperty("position","fixed","important");
@@ -127,7 +127,7 @@ function screenInit(){
   panel.classList.remove("show");quizPanel.classList.add("show");
   q$("number").textContent=d.status==="finished"?"QUIZ TERMINÉ":"QUESTION EN COURS";
   q$("status").textContent=d.status==="paused"?"EN PAUSE":"EN DIRECT";
-  q$("timer").textContent=d.status==="paused"?"Ⅱ PAUSE":String(d.remaining_seconds??15)+" s";
+  q$("time-value").textContent=d.status==="paused"?"Ⅱ PAUSE":String(d.remaining_seconds??15)+" s";
   q$("count").textContent=q?.sort_order?String(q.sort_order):"1";
   q$("question").textContent=d.status==="finished"?"QUIZ TERMINÉ":(q?.prompt||"En attente de la prochaine question…");
   q$("image").innerHTML=q?.image_url?'<img src="'+String(q.image_url).replace(/["<>]/g,"")+'" alt="Illustration">':"";
