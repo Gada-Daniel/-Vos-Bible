@@ -77,24 +77,37 @@ function screenInit(){
   $("#avb-big-close").onclick=()=>{screenDismissedKey=lastState;panel.classList.remove("show");};
  }
  const fitPanel=()=>{for(const [k,v] of Object.entries({position:"fixed",top:"0",right:"0",bottom:"0",left:"0",inset:"0",width:"100vw",height:"100vh",minWidth:"100vw",minHeight:"100vh",maxWidth:"none",maxHeight:"none",margin:"0",padding:"clamp(18px,4vw,64px)",boxSizing:"border-box",zIndex:"2147483647",transform:"none",borderRadius:"0"}))panel.style.setProperty(k,v,"important");};
+ const quizPanel=document.createElement("section");
+ quizPanel.id="avb-quiz-projection";
+ quizPanel.innerHTML='<main class="screen"><div class="quiz-top"><span id="avb-qp-number">QUESTION EN COURS</span><span id="avb-qp-status">EN DIRECT</span><strong id="avb-qp-count">1</strong></div><div class="question-panel"><div id="avb-qp-image"></div><h1 id="avb-qp-question"></h1></div><div id="avb-qp-options" class="answer-options"></div><div id="avb-qp-correct" class="correct-answer" hidden></div><aside class="live-board"><h2>🏆 Classement individuel</h2><div id="avb-qp-board"></div></aside></main>';
+ document.documentElement.append(quizPanel);
+ const q$=id=>quizPanel.querySelector("#avb-qp-"+id);
  const showQuiz=async()=>{
   const r=await fetch(CFG.url+"/functions/v1/avb-quiz",{method:"POST",headers:{apikey:CFG.anonKey,"Content-Type":"application/json"},body:JSON.stringify({action:"screen-state"})});
+  if(!r.ok)throw Error("État du quiz indisponible");
   const d=await r.json();
-  if(d.status==="closed"||(!d.available&&d.status!=="finished"))return false;
+  if(d.status==="closed"||(!d.available&&d.status!=="finished")){quizPanel.classList.remove("show");return false;}
   const q=d.question||null;
-  const key="quiz:"+(q?.id||d.status);
-  lastState=key;
-  if(screenDismissedKey===key){panel.classList.remove("show");return true;}
-  fitPanel();panel.classList.add("show");
-  $("#avb-big-title").textContent="⚡ QUIZ LIVE";
-  $("#avb-big-round").textContent=d.status==="finished"?"PARTIE TERMINÉE":d.status==="paused"?"QUIZ EN PAUSE":"QUESTION "+(Number(q?.sort_order||0)+1)+" · EN DIRECT";
-  $("#avb-big-prompt").textContent=d.status==="finished"?"🏆 Voici le classement final !":(q?.prompt||"En attente de la prochaine question…");
-  $("#avb-big-items").innerHTML=d.status==="finished"?"":(q?.options||[]).map((o,i)=>'<div class="avb-big-item" style="min-width:min(38vw,260px);font-size:clamp(20px,3vw,38px);font-weight:800"><b style="color:#f5d98d;margin-right:12px">'+String.fromCharCode(65+i)+'.</b>'+esc(o)+'</div>').join("");
-  if(d.revealed&&q&&Number.isInteger(q.correct_index))$("#avb-big-items").innerHTML+='<div class="avb-big-item" style="width:100%;border-color:#79d6a1;color:#b9ffd2">✓ Bonne réponse : '+esc(q.options[q.correct_index])+'</div>';
-  $("#avb-big-timer").textContent=d.status==="finished"?"":d.status==="paused"?"Ⅱ PAUSE":"⏱ "+Number(d.remaining_seconds||0)+" s";
-  const board=d.leaderboard||[];
-  $("#avb-big-board").style.display="block";
-  $("#avb-big-board").innerHTML='<h2>🏆 CLASSEMENT INDIVIDUEL</h2>'+board.slice(0,10).map((x,i)=>'<div><b>#'+(i+1)+' '+esc(x.name)+'</b><strong>'+Number(x.points||0).toLocaleString("fr-FR")+' pts</strong></div>').join("")+(board.length?"":"<p>Aucune réponse pour le moment.</p>");
+  const key="quiz:"+(q?.id||d.status);lastState=key;
+  if(screenDismissedKey===key){quizPanel.classList.remove("show");return true;}
+  panel.classList.remove("show");quizPanel.classList.add("show");
+  q$("number").textContent=d.status==="finished"?"QUIZ TERMINÉ":"QUESTION EN COURS";
+  q$("status").textContent=d.status==="paused"?"EN PAUSE":"EN DIRECT";
+  q$("count").textContent=q?.sort_order?String(q.sort_order):"1";
+  q$("question").textContent=d.status==="finished"?"QUIZ TERMINÉ":(q?.prompt||"En attente de la prochaine question…");
+  q$("image").innerHTML=q?.image_url?'<img src="'+String(q.image_url).replace(/["<>]/g,"")+'" alt="Illustration">':"";
+  q$("options").innerHTML=(q?.options||[]).map((o,i)=>'<div class="answer-option"><span>'+String.fromCharCode(65+i)+'</span>'+esc(o)+'</div>').join("");
+  q$("correct").hidden=!(d.revealed&&q&&Number.isInteger(q.correct_index));
+  q$("correct").textContent=d.revealed&&q&&Number.isInteger(q.correct_index)?"✓ Bonne réponse : "+q.options[q.correct_index]:"";
+  q$("count").textContent=d.status==="finished"?"🏆":String(q?.sort_order||1);
+  q$("count").title=d.status==="paused"?"En pause":"Question";
+  const board=(d.leaderboard||[]).map((x,i)=>'<div class="board-row"><span><b>#'+(i+1)+'</b> '+esc(x.name||"Participant")+'</span><strong>'+Number(x.points||0).toLocaleString("fr-FR")+' pts</strong></div>').join("");
+  q$("board").innerHTML=board||"<p>Le classement apparaîtra dès les premières réponses.</p>";
+  q$("status").textContent=d.status==="paused"?"EN PAUSE":d.status==="finished"?"TERMINÉ":"EN DIRECT";
+  q$("count").textContent=d.status==="finished"?"🏆":d.status==="paused"?"Ⅱ":String(q?.sort_order||1);
+  if(d.status!=="finished")q$("count").textContent=String(d.remaining_seconds??0);
+  q$("count").setAttribute("aria-label",d.status==="paused"?"En pause":"Temps restant");
+  q$("number").textContent=d.status==="finished"?"PARTIE TERMINÉE":"QUESTION "+String(q?.sort_order||1);
   return true;
  };
  const refresh=async()=>{
