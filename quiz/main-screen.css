@@ -52,3 +52,5 @@
 @media(max-width:700px){
   #avb-quiz-projection .answer-options{grid-template-columns:1fr!important}
 }
+
+#avb-quiz-projection .quiz-countdown{display:grid;place-items:center;min-width:76px;padding:10px 14px;border:2px solid #ffe27a;border-radius:16px;background:#102e68;color:#ffe27a;font-size:clamp(18px,2.2vw,30px);font-weight:950;letter-spacing:0}
