@@ -18,3 +18,37 @@
 #avb-quiz-projection .board-row b{color:#ffe27a}
 #avb-quiz-projection [hidden]{display:none!important}
 @media(max-width:700px){#avb-quiz-projection .answer-options{grid-template-columns:1fr}#avb-quiz-projection .answer-option{min-height:70px}#avb-quiz-projection .quiz-top strong{min-width:50px;height:50px}}
+
+/* Correctif prioritaire : le CSS global du site transforme main en conteneur flex.
+   Pour la projection, les blocs doivent s'empiler verticalement. */
+#avb-quiz-projection main.screen{
+  display:block!important;
+  flex:initial!important;
+  align-items:initial!important;
+  justify-content:initial!important;
+  width:100%!important;
+  max-width:1600px!important;
+  min-height:100vh!important;
+  min-height:100dvh!important;
+  margin:0 auto!important;
+  padding:clamp(18px,3vw,42px)!important;
+}
+#avb-quiz-projection .question-panel,
+#avb-quiz-projection .answer-options,
+#avb-quiz-projection .correct-answer,
+#avb-quiz-projection .live-board{
+  display:block;
+  width:100%;
+  max-width:100%;
+  margin-left:auto;
+  margin-right:auto;
+}
+#avb-quiz-projection .answer-options{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+}
+#avb-quiz-projection .answer-option{min-width:0;overflow-wrap:anywhere}
+#avb-quiz-projection .question-panel h1{overflow-wrap:anywhere}
+@media(max-width:700px){
+  #avb-quiz-projection .answer-options{grid-template-columns:1fr!important}
+}
