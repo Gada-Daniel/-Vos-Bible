@@ -44,15 +44,14 @@ document.querySelector('[data-tab="quiz"]')?.addEventListener("click",()=>{loadQ
 
 let sceneCards=[],sceneAssignments=[],sceneSessionId=null,sceneSessionStatus=null;
 async function loadSceneAdmin(){
- const [cr,ar,tr,mr,pr]=await Promise.all([db.from("avb_scene_cards").select("*").eq("event_id",EVENT).order("sort_order"),db.from("avb_scene_assignments").select("*,teams(name),avb_scene_cards(title),participants(first_name,last_name)").eq("event_id",EVENT),db.from("teams").select("id,name").eq("event_id",EVENT).order("name"),db.from("team_members").select("participant_id,team_id").eq("event_id",EVENT),db.from("participants").select("id,first_name,last_name").eq("event_id",EVENT).order("first_name")]);
- if(cr.error||ar.error||tr.error||mr.error||pr.error){$("#scene-status").textContent=(cr.error||ar.error||tr.error||mr.error||pr.error).message;return}
+ const [cr,ar,tr,mr,pr,poolResult]=await Promise.all([db.from("avb_scene_cards").select("*").eq("event_id",EVENT).order("sort_order"),db.from("avb_scene_assignments").select("*,teams(name),avb_scene_cards(title),participants(first_name,last_name)").eq("event_id",EVENT),db.from("teams").select("id,name").eq("event_id",EVENT).order("name"),db.from("team_members").select("participant_id,team_id").eq("event_id",EVENT),db.from("participants").select("id,first_name,last_name").eq("event_id",EVENT).order("first_name"),db.from("avb_scene_draw_pools").select("used_card_ids").eq("event_id",EVENT).maybeSingle()]);
+ if(cr.error||ar.error||tr.error||mr.error||pr.error||poolResult.error){$("#scene-status").textContent=(cr.error||ar.error||tr.error||mr.error||pr.error||poolResult.error).message;return}
  sceneTeamMap=new Map(mr.data.map(x=>[x.participant_id,x.team_id]));scenePeople=pr.data;sceneCards=cr.data;sceneAssignments=ar.data;const teamsList=tr.data;
- $("#scene-count").textContent=sceneCards.length+" personnages bibliques disponibles";
+ const usedSceneIds=poolResult.data?.used_card_ids||[];const remainingSceneCount=sceneCards.filter(x=>x.active&&!usedSceneIds.includes(x.id)).length;$("#scene-count").textContent=remainingSceneCount+" prénoms à découvrir · "+sceneCards.length+" au total";
  const sr=await db.from("avb_game_sessions").select("id,status,round_number,settings").eq("event_id",EVENT).eq("game_key","scene-biblique").order("created_at",{ascending:false}).limit(1).maybeSingle();
  if(sr.error){sceneSessionId=null;sceneSessionStatus=null;$("#scene-session-state").textContent="Session indisponible : "+sr.error.message;}else{sceneSessionId=sr.data?.id||null;sceneSessionStatus=sr.data?.status||null;$("#scene-session-state").textContent=sr.data?"Session "+sr.data.status.toUpperCase()+" · Manche "+sr.data.round_number+" · "+Number(sr.data.settings?.timer_seconds||0)+" s":"Aucune session lancée. Envoie une scène puis appuie sur « Lancer le jeu ».";}
  $("#scene-session-controls").querySelectorAll("[data-scene-control]").forEach(b=>b.disabled=!sceneSessionId||sceneSessionStatus==="finished");
  $("#scene-team").innerHTML=teamsList.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join("");refreshScenePeople();
- $("#scene-card-select").innerHTML='<option value="">Choisir une scène…</option>'+sceneCards.filter(x=>x.active).map(x=>'<option value="'+x.id+'">'+esc(x.title)+' · '+esc(x.bible_reference)+'</option>').join("");
  $("#scene-library").innerHTML=sceneCards.map(x=>'<article class="scene-admin-card"><div><b>'+esc(x.title)+'</b><small>'+esc(x.bible_reference)+'</small><p>'+esc(x.description)+'</p></div><div class="actions"><button class="ghost" data-scene-edit="'+x.id+'">Modifier</button><button class="ghost danger" data-scene-delete="'+x.id+'">Supprimer</button></div></article>').join("");
  $("#scene-library").querySelectorAll("[data-scene-edit]").forEach(b=>b.onclick=()=>editScene(b.dataset.sceneEdit));
  $("#scene-library").querySelectorAll("[data-scene-delete]").forEach(b=>b.onclick=()=>deleteScene(b.dataset.sceneDelete));
@@ -69,14 +68,14 @@ let sceneTeamMap=new Map(),scenePeople=[];
 function refreshScenePeople(){const teamId=$("#scene-team").value;const list=scenePeople.filter(p=>sceneTeamMap.get(p.id)===teamId);$("#scene-person").innerHTML='<option value="">Choisir le mimeur…</option>'+list.map(p=>'<option value="'+p.id+'">'+esc(p.first_name+" "+p.last_name)+'</option>').join("");}
 $("#scene-team").addEventListener("change",refreshScenePeople);
 $("#scene-send").onclick=async()=>{
- const personId=$("#scene-person").value,teamId=$("#scene-team").value,custom=$("#scene-custom-prompt").value.trim(),cards=sceneCards.filter(x=>x.active),deck=[...cards.map(x=>({title:x.title})),...(custom?[{title:custom}]:[])];
- if(!teamId||!personId||!deck.length){$("#scene-status").textContent="Choisis une équipe et son mimeur. La banque biblique complète est chargée automatiquement.";return;}
+ const personId=$("#scene-person").value,teamId=$("#scene-team").value;
+ if(!teamId||!personId){$("#scene-status").textContent="Choisis une équipe et son mimeur. Les prénoms seront tirés automatiquement.";return;}
  const b=$("#scene-send");b.disabled=true;
  try{
   const round=Number($("#scene-round").value)||1,duration=Math.max(30,Math.min(300,Number($("#scene-duration").value)||120));
-  const result=await db.functions.invoke("avb-games",{body:{action:"admin-scene-launch",team_id:teamId,participant_id:personId,deck,duration,round}});
+  const result=await db.functions.invoke("avb-games",{body:{action:"admin-scene-launch",team_id:teamId,participant_id:personId,duration,round}});
   if(result.error||result.data?.error||!result.data?.ok)throw result.error||Error(result.data?.error||"Le serveur n’a pas confirmé le lancement.");
-  sceneSessionId=result.data.session.id;$("#scene-custom-prompt").value="";
+  sceneSessionId=result.data.session.id;
   $("#scene-status").textContent="🎬 Partie lancée ! Le mimeur ne voit que la consigne ; son équipe doit trouver le nom biblique.";
   await loadSceneAdmin();
  }catch(err){$("#scene-status").textContent="Lancement impossible : "+(err.message||err);console.error("Nom biblique mystère :",err);}
