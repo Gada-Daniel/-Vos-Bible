@@ -86,7 +86,7 @@ function screenInit(){
   const r=await fetch(CFG.url+"/functions/v1/avb-quiz",{method:"POST",headers:{apikey:CFG.anonKey,"Content-Type":"application/json"},body:JSON.stringify({action:"screen-state"})});
   if(!r.ok)throw Error("État du quiz indisponible");
   const d=await r.json();
-  if(d.status==="closed"||(!d.available&&d.status!=="finished")){quizPanel.classList.remove("show");return false;}
+  if(!d.available||d.status==="closed"||d.status==="finished"){quizPanel.classList.remove("show");return false;}
   const q=d.question||null;
   const key="quiz:"+(q?.id||d.status);lastState=key;
   if(screenDismissedKey===key){quizPanel.classList.remove("show");return true;}
