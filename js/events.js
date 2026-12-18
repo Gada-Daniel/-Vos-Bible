@@ -475,7 +475,6 @@
   if (view) new MutationObserver(() => {
     syncHomeQr();
     ensurePhotoPanel();
-    if (supabase) loadPhotos().catch(() => {});
   }).observe(view, {childList:true,subtree:true});
   syncHomeQr();
   connect();
