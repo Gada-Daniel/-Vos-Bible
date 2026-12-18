@@ -105,9 +105,8 @@ function screenInit(){
   q$("board").innerHTML=board||"<p>Le classement apparaîtra dès les premières réponses.</p>";
   q$("status").textContent=d.status==="paused"?"EN PAUSE":d.status==="finished"?"TERMINÉ":"EN DIRECT";
   q$("count").textContent=d.status==="finished"?"🏆":d.status==="paused"?"Ⅱ":String(q?.sort_order||1);
-  if(d.status!=="finished")q$("count").textContent=String(d.remaining_seconds??0);
-  q$("count").setAttribute("aria-label",d.status==="paused"?"En pause":"Temps restant");
-  q$("number").textContent=d.status==="finished"?"PARTIE TERMINÉE":"QUESTION "+String(q?.sort_order||1);
+  q$("count").setAttribute("aria-label","Numéro de la question");
+  q$("number").textContent=d.status==="finished"?"PARTIE TERMINÉE":"QUESTION EN COURS";
   return true;
  };
  const refresh=async()=>{
