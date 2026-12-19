@@ -135,7 +135,7 @@ function chronometerAdminInit(){
 function screenInit(){
  // L’écran de projection est réservé au site principal, jamais à l’interface admin.
  if(/\/admin(?:\/|$)/i.test(location.pathname))return;
- if(!$("#view"))return;
+ if(!$("#view")&&!$("#avb-screen-root"))return;
  let panel=$("#avb-big-game");
  if(!panel){
   panel=document.createElement("section");panel.id="avb-big-game";
