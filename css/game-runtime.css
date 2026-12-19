@@ -78,3 +78,6 @@ body:has(#avb-big-game.show){
 #avb-chrono-projection.is-finished .avb-chrono-screen-status{color:#ffd47d}
 html:has(#avb-chrono-projection.show),body:has(#avb-chrono-projection.show){overflow:hidden!important}
 @media(prefers-reduced-motion:no-preference){#avb-chrono-projection.show .avb-chrono-screen-title{animation:avbChronoEnter .45s ease-out both}@keyframes avbChronoEnter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}}
+
+/* Les anciens chronos intégrés aux fiches de jeu sont retirés : pilotage centralisé dans Admin. */
+.rules .side .chrono,.play .chrono{display:none!important}
