@@ -313,7 +313,11 @@
       lightbox.addEventListener("click", () => lightbox.classList.remove("show"));
     }
   }
-  async function loadPhotos() {
+  let lastPhotosLoad = 0;
+  async function loadPhotos(force = false) {
+    const now = Date.now();
+    if (!force && now - lastPhotosLoad < 15000) return;
+    lastPhotosLoad = now;
     if (!supabase) return;
     const result = await supabase.from("event_photos")
       .select("id,storage_path,original_name,created_at,media_type,content_type,file_size")
@@ -396,7 +400,7 @@
       alert((result.data && result.data.error) || (result.error && result.error.message) || "Suppression impossible.");
       return;
     }
-    await loadPhotos();
+    await loadPhotos(true);
   }
   async function connect() {
     if (!config.url || !config.anonKey) {
@@ -427,7 +431,7 @@
           if (window.AVBSound) window.AVBSound.play("notification");
         })
         .on("postgres_changes", {event:"UPDATE",schema:"public",table:"event_questions",filter:"event_id=eq.avb-live"}, () => loadQuestions().catch(showReadError))
-        .on("postgres_changes", {event:"INSERT",schema:"public",table:"event_photos",filter:"event_id=eq.avb-live"}, (payload) => { if (payload.new && payload.new.approved === true) queueLiveBubble({type:"media",...payload.new}); loadPhotos().catch(() => {}); })
+        .on("postgres_changes", {event:"INSERT",schema:"public",table:"event_photos",filter:"event_id=eq.avb-live"}, (payload) => { if (payload.new && payload.new.approved === true) queueLiveBubble({type:"media",...payload.new}); loadPhotos(true).catch(() => {}); })
         .on("postgres_changes", {event:"INSERT",schema:"public",table:"event_comments",filter:"event_id=eq.avb-live"}, (payload) => { if (payload.new && payload.new.approved === true) queueLiveBubble({type:"comment",name:payload.new.first_name,text:payload.new.comment}); })
         .subscribe((status) => {
           const el = $("#avb-question-live-status");
@@ -469,7 +473,7 @@
       if (lightbox) lightbox.classList.add("show");
     }
     if (event.target.closest("[data-event-open]")) getEventModal().classList.add("show");
-    if (event.target.closest("[data-refresh-photos]")) loadPhotos().catch(() => {});
+    if (event.target.closest("[data-refresh-photos]")) loadPhotos(true).catch(() => {});
   });
   const view = $("#view");
   if (view) new MutationObserver(() => {
@@ -479,6 +483,6 @@
   syncHomeQr();
   connect();
   window.addEventListener("focus", () => {
-    if (supabase) { loadQuestions().catch(showReadError); loadPhotos().catch(() => {}); }
+    if (supabase) { loadQuestions().catch(showReadError); }
   });
 })();
