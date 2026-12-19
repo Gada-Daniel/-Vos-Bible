@@ -81,3 +81,32 @@ html:has(#avb-chrono-projection.show),body:has(#avb-chrono-projection.show){over
 
 /* Les anciens chronos intégrés aux fiches de jeu sont retirés : pilotage centralisé dans Admin. */
 .rules .side .chrono,.play .chrono{display:none!important}
+
+/* Mode compact : chrono discret, le contenu du jeu reste visible derrière. */
+#avb-chrono-projection.compact{
+ display:flex!important;inset:12px 12px auto auto!important;
+ width:auto!important;max-width:min(68vw,520px)!important;
+ height:auto!important;min-height:0!important;
+ flex-direction:row!important;align-items:center!important;justify-content:center!important;
+ gap:10px!important;padding:8px 14px!important;
+ border:1px solid #e8cf78!important;border-radius:14px!important;
+ background:linear-gradient(120deg,#24113feF,#32145beF)!important;
+ box-shadow:0 6px 24px #10051f66!important;
+}
+#avb-chrono-projection.compact .avb-chrono-screen-kicker,
+#avb-chrono-projection.compact .avb-chrono-screen-status,
+#avb-chrono-projection.compact .avb-chrono-screen-track{display:none!important}
+#avb-chrono-projection.compact .avb-chrono-screen-title{
+ max-width:min(35vw,230px)!important;font:800 clamp(10px,1.3vw,15px) Inter,Arial,sans-serif!important;
+ line-height:1.15!important;color:#f4d995!important;text-shadow:none!important;
+}
+#avb-chrono-projection.compact .avb-chrono-screen-clock{
+ font:900 clamp(24px,3.2vw,38px)/1 Inter,Arial,sans-serif!important;
+ letter-spacing:0!important;text-shadow:none!important;color:#fff!important;
+}
+#avb-chrono-projection.compact.is-finished{border-color:#ffd47d!important;background:#24113f!important}
+@media(max-width:600px){
+ #avb-chrono-projection.compact{inset:8px 8px auto auto!important;max-width:78vw!important;padding:7px 10px!important;gap:7px!important}
+ #avb-chrono-projection.compact .avb-chrono-screen-title{max-width:42vw!important;font-size:10px!important}
+ #avb-chrono-projection.compact .avb-chrono-screen-clock{font-size:25px!important}
+}
