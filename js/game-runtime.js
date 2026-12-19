@@ -229,6 +229,8 @@ function screenInit(){
   try{
    if(await showQuiz())return;
    const r=await fetch(SCREEN,{method:"POST",headers:{apikey:CFG.anonKey,"Content-Type":"application/json"},body:"{}"}),d=await r.json();
+   // Une équipe peut terminer sa scène avant la fin du chrono global : son état doit primer.
+   if(d.game_key==="scene-biblique"&&d.scene&&(d.scene.status==="finished"||d.scene.finished)){d.status="finished";d.remaining_seconds=0;}
    if(!d.available||d.status==="draft"||(d.status==="finished"&&d.game_key!=="scene-biblique")||d.game_key==="quiz-live"){panel.classList.remove("show");return;}
    const stateKey=d.session_id+":"+d.round_number;lastState=stateKey;
    if(screenDismissedKey===stateKey){panel.classList.remove("show");return;}
