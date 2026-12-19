@@ -29,3 +29,14 @@
 @media(max-width:650px){.scene-send-form{grid-template-columns:1fr}.scene-admin-card{align-items:flex-start;flex-direction:column}.scene-admin-card .actions{width:100%}}
 
 .draw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;margin:22px 0}.draw-card{background:linear-gradient(145deg,#fff,#f4f0ff);border:1px solid #e8d8a2;border-radius:22px;padding:24px;text-align:center;box-shadow:0 12px 30px #1c123018}.draw-kicker{font-size:12px;letter-spacing:2px;font-weight:900;color:#078c8c}.draw-wheel{width:128px;height:128px;border-radius:50%;margin:18px auto;display:grid;place-items:center;font-size:52px;background:conic-gradient(#f6c445,#fff1a7,#15a6a0,#f6c445);border:7px solid #fff;box-shadow:0 0 0 3px #d5aa37,0 8px 18px #24104422}.draw-wheel.spinning{animation:avbDrawSpin 1.5s cubic-bezier(.15,.7,.2,1) infinite}@keyframes avbDrawSpin{to{transform:rotate(1080deg)}}.draw-card h3{min-height:2.5em;margin:8px 0}.draw-card p{color:#65717a}.draw-button,.draw-reset{width:100%;margin-top:10px}.draw-used{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:18px}.draw-used-chip{font-size:12px;background:#eee8fa;color:#35215d;padding:7px 10px;border-radius:99px}.draw-empty{font-size:12px;color:#7a8388}
+
+.avb-chrono-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:18px 0}
+.avb-chrono-group,.avb-chrono-custom,.avb-chrono-controls{padding:18px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.avb-chrono-group h3,.avb-chrono-custom h3{margin:0 0 14px;color:var(--purple)}
+.avb-chrono-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
+.avb-chrono-buttons button{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:84px}
+.avb-chrono-buttons button b{font-size:20px;color:var(--purple);font-variant-numeric:tabular-nums}
+.avb-chrono-buttons button small{color:#8a6a24;font-weight:800}
+.avb-chrono-custom,.avb-chrono-controls{margin-top:16px}
+.avb-chrono-controls>div{padding:12px;border-radius:12px;background:#f4effb;color:var(--purple);font-weight:800}
+@media(max-width:600px){.avb-chrono-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}}
