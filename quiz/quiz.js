@@ -10,4 +10,4 @@ if(d.revealed&&Number.isInteger(q.correct_index)){$("#correct-answer").hidden=fa
 $("#board-list").innerHTML=board(d.leaderboard);
 }catch(e){$("#quiz-status").textContent="Connexion…"}finally{polling=false}}
 $("#fullscreen").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
-refresh();setInterval(refresh,1000);
+refresh();setInterval(refresh,5000);
