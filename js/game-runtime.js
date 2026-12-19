@@ -205,5 +205,18 @@ function screenInit(){
  refresh();subscribeGameRealtime("avb-main-screen-game-live",refresh);
  if(screenTimer)clearInterval(screenTimer);screenTimer=setInterval(refresh,1000);
 }
-document.addEventListener("DOMContentLoaded",()=>{adminInit();verseAdminInit();participantInit();screenInit();});
+function preachAdminInit(){
+ const tab=$("#tab-games");if(!tab||$("#avb-preach-admin"))return;
+ const root=document.createElement("section");root.id="avb-preach-admin";root.className="panel";root.style.marginTop="18px";
+ root.innerHTML='<div class="section-title"><div><h2>🎤 Banque du Prêche improvisé</h2><p>Pioche de mots et thèmes bibliques avec références · aucun mot ne revient avant réinitialisation.</p></div></div><div class="avb-game-admin-grid"><button type="button" class="avb-game-primary" id="avb-preach-draw">🎲 Tirer un mot inédit</button><button type="button" id="avb-preach-reset" class="danger">↺ Réinitialiser la pioche</button></div><div id="avb-preach-current" class="avb-game-board">Appuie sur « Tirer un mot inédit » pour commencer.</div><p id="avb-preach-count" class="live-note">Chargement…</p><div class="avb-game-admin-actions"><button type="button" class="avb-game-primary" id="avb-preach-launch" disabled>▶ Lancer ce mot sur le jeu</button></div><p id="avb-preach-status" role="status" class="live-note"></p>';
+ tab.append(root);let current=null;
+ const api=async(action)=>{const c=await client(),r=await c.functions.invoke("avb-games",{body:{action}});if(r.error)throw r.error;if(r.data?.error)throw Error(r.data.error);return r.data};
+ const refresh=async()=>{const d=await api("admin-preach-state");$("#avb-preach-count").textContent=d.remaining+" mots inédits restants sur "+d.total+" · "+d.used_count+" déjà utilisés." ;$("#avb-preach-draw").disabled=d.remaining===0;};
+ $("#avb-preach-draw").onclick=async()=>{try{const d=await api("admin-preach-draw");current={word:d.word,reference:d.reference};$("#avb-preach-current").innerHTML='<div class="avb-game-state"><b style="font-size:clamp(28px,5vw,48px)">'+esc(d.word)+'</b><span>Référence biblique : '+esc(d.reference)+'</span></div><p>Développe ce mot dans un prêche en t’appuyant sur le passage indiqué.</p>';$("#avb-preach-launch").disabled=false;$("#avb-preach-status").textContent="Mot tiré : "+d.word+". Il ne ressortira pas avant réinitialisation.";await refresh();}catch(e){$("#avb-preach-status").textContent=e.message;}};
+ $("#avb-preach-reset").onclick=async()=>{if(!confirm("Réinitialiser la pioche du Prêche improvisé ? Tous les mots pourront ressortir."))return;try{await api("admin-preach-reset");current=null;$("#avb-preach-current").textContent="Pioche réinitialisée. Tire un nouveau mot.";$("#avb-preach-launch").disabled=true;$("#avb-preach-status").textContent="Banque réinitialisée.";await refresh();}catch(e){$("#avb-preach-status").textContent=e.message;}};
+ $("#avb-preach-launch").onclick=async()=>{if(!current)return;try{const c=await client(),r=await c.functions.invoke("avb-games",{body:{action:"admin-start",game:{game_key:"preche-improvise",game_title:"Le prêche improvisé",round_number:1,round_data:{prompt:"Mot à développer : "+current.word,items:["Référence biblique : "+current.reference],word:current.word,bible_reference:current.reference},settings:{timer_seconds:90,points_correct:10,speed_bonus:0}}}});if(r.error)throw r.error;if(r.data?.error)throw Error(r.data.error);$("#avb-preach-status").textContent="Manche lancée : "+current.word+" · "+current.reference;$("#avb-preach-launch").disabled=true;}catch(e){$("#avb-preach-status").textContent="Lancement impossible : "+e.message;}};
+ refresh().catch(e=>$("#avb-preach-count").textContent=e.message);
+}
+
+document.addEventListener("DOMContentLoaded",()=>{adminInit();verseAdminInit();preachAdminInit();participantInit();screenInit();});
 })();
